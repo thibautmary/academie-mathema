@@ -1,0 +1,186 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Académie MATHEMA</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: radial-gradient(ellipse at top, #214b80, #061329 75%);
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  min-height: 100vh;
+}
+main {
+  max-width: 850px;
+  margin: auto;
+  padding: 25px 18px;
+}
+h1 {
+  font-family: Georgia, serif;
+  color: #efca70;
+  font-size: clamp(36px, 8vw, 65px);
+  text-shadow: 0 3px 5px #000;
+  margin: 15px 0;
+}
+.embleme {
+  color: #efca70;
+  font-size: 65px;
+}
+.panel {
+  background: #102747;
+  border: 2px solid #d4af37;
+  border-radius: 18px;
+  padding: 25px;
+  margin: 24px auto;
+  box-shadow: 0 8px 25px #0005;
+}
+h2 { color: #efca70; }
+input, button {
+  width: 100%;
+  max-width: 420px;
+  padding: 15px;
+  margin: 10px auto;
+  border-radius: 10px;
+  font-size: 17px;
+}
+input {
+  border: 2px solid #d4af37;
+  background: #fff;
+  color: #102747;
+}
+button {
+  background: linear-gradient(#ffe49b, #d4a536);
+  color: #071a35;
+  border: 1px solid #ffe49b;
+  font-weight: bold;
+  cursor: pointer;
+}
+.secondary {
+  background: #142e50;
+  color: #efca70;
+}
+.domaines {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+.domaine {
+  flex: 1 1 120px;
+  background: #091a32;
+  border: 1px solid currentColor;
+  border-radius: 12px;
+  padding: 16px 8px;
+}
+.symbole {
+  font-size: 45px;
+  font-weight: bold;
+  display: block;
+  margin-bottom: 10px;
+}
+footer {
+  color: #efca70;
+  padding: 20px;
+  font-family: Georgia, serif;
+  font-style: italic;
+}
+#message {
+  line-height: 1.6;
+  color: #efca70;
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>Académie MATHEMA</h1>
+  <div class="embleme">∞</div>
+
+  <section class="panel">
+    <h2>Bienvenue à l'Académie !</h2>
+    <p>Relève des défis, découvre tes pouvoirs
+    et progresse en mathématiques !</p>
+
+    <form id="accueil">
+      <label for="prenom">Ton prénom ou pseudonyme</label>
+      <br>
+      <input id="prenom" type="text"
+        placeholder="Écris ton prénom..."
+        maxlength="40" required>
+      <br>
+      <button type="submit">
+        Commencer mon aventure
+      </button>
+    </form>
+
+    <button class="secondary" id="connexion">
+      J'ai déjà un code personnel
+    </button>
+
+    <p id="message" role="status"></p>
+  </section>
+
+  <section class="panel">
+    <h2>Les 5 domaines de MATHEMA</h2>
+    <div class="domaines">
+      <div class="domaine" style="color:#529aff">
+        <span class="symbole">∞</span>
+        Mathéo<br>Logique et raisonnement
+      </div>
+      <div class="domaine" style="color:#b779ff">
+        <span class="symbole">Δ</span>
+        Géo<br>Géométrie et mesures
+      </div>
+      <div class="domaine" style="color:#45e58a">
+        <span class="symbole">%</span>
+        Ana<br>Analyse et probabilités
+      </div>
+      <div class="domaine" style="color:#ff993d">
+        <span class="symbole">X</span>
+        Ali<br>Algèbre
+      </div>
+      <div class="domaine" style="color:#ffda42">
+        <span class="symbole">Σ</span>
+        Ari<br>Arithmétique
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Ma progression</h2>
+    <p>Ton aventure commence bientôt.</p>
+    <p>Le test de positionnement permettra
+    de découvrir tes points forts.</p>
+  </section>
+
+  <footer>
+    Nos différences font notre force,<br>
+    nos erreurs construisent notre réussite.
+  </footer>
+</main>
+
+<script>
+const message = document.getElementById("message");
+
+document.getElementById("accueil")
+.addEventListener("submit", function(event) {
+  event.preventDefault();
+  const prenom = document.getElementById("prenom").value.trim();
+  if (!prenom) return;
+  message.textContent =
+    "Bienvenue, " + prenom +
+    " ! La création des profils sera disponible prochainement.";
+});
+
+document.getElementById("connexion")
+.addEventListener("click", function() {
+  message.textContent =
+    "La connexion par code personnel sera disponible après la configuration de la base de données.";
+});
+</script>
+</body>
+</html>
