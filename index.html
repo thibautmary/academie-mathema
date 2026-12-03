@@ -5,8 +5,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Académie MATHEMA</title>
+
 <style>
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
   background: radial-gradient(ellipse at top, #214b80, #061329 75%);
@@ -15,106 +19,167 @@ body {
   text-align: center;
   min-height: 100vh;
 }
+
 main {
-  max-width: 850px;
+  max-width: 1000px;
   margin: auto;
-  padding: 25px 18px;
+  padding: 15px;
 }
-h1 {
-  font-family: Georgia, serif;
-  color: #efca70;
-  font-size: clamp(36px, 8vw, 65px);
-  text-shadow: 0 3px 5px #000;
-  margin: 15px 0;
-}
-.embleme {
-  color: #efca70;
-  font-size: 65px;
-}
-.panel {
-  background: #102747;
+
+.banniere {
+  display: block;
+  width: 100%;
+  height: auto;
   border: 2px solid #d4af37;
   border-radius: 18px;
-  padding: 25px;
-  margin: 24px auto;
+  box-shadow: 0 8px 30px #0008;
+}
+
+.panel {
+  background: linear-gradient(145deg, #17365e, #091b35);
+  border: 2px solid #d4af37;
+  border-radius: 18px;
+  padding: 25px 18px;
+  margin: 20px auto;
   box-shadow: 0 8px 25px #0005;
 }
-h2 { color: #efca70; }
+
+h1, h2 {
+  font-family: Georgia, serif;
+  color: #efca70;
+}
+
+h1 {
+  font-size: clamp(26px, 5vw, 42px);
+}
+
+h2 {
+  font-size: 26px;
+}
+
+p {
+  line-height: 1.6;
+}
+
 input, button {
   width: 100%;
-  max-width: 420px;
-  padding: 15px;
+  max-width: 450px;
+  padding: 16px;
   margin: 10px auto;
-  border-radius: 10px;
+  border-radius: 12px;
   font-size: 17px;
 }
+
 input {
   border: 2px solid #d4af37;
-  background: #fff;
+  background: white;
   color: #102747;
 }
+
 button {
   background: linear-gradient(#ffe49b, #d4a536);
   color: #071a35;
   border: 1px solid #ffe49b;
   font-weight: bold;
   cursor: pointer;
+  box-shadow: 0 4px 10px #0004;
 }
+
+button:hover {
+  filter: brightness(1.1);
+}
+
 .secondary {
   background: #142e50;
   color: #efca70;
 }
+
 .domaines {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 12px;
 }
+
 .domaine {
-  flex: 1 1 120px;
+  flex: 1 1 145px;
   background: #091a32;
   border: 1px solid currentColor;
-  border-radius: 12px;
-  padding: 16px 8px;
+  border-radius: 15px;
+  padding: 20px 10px;
 }
+
 .symbole {
-  font-size: 45px;
-  font-weight: bold;
   display: block;
-  margin-bottom: 10px;
+  font-size: 48px;
+  font-weight: bold;
+  margin-bottom: 12px;
+  text-shadow: 0 0 15px currentColor;
 }
+
+.nom {
+  font-weight: bold;
+  font-size: 19px;
+  margin-bottom: 8px;
+}
+
+.progression {
+  height: 18px;
+  background: #061329;
+  border: 1px solid #d4af37;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
 footer {
   color: #efca70;
-  padding: 20px;
+  padding: 25px 10px;
   font-family: Georgia, serif;
   font-style: italic;
+  line-height: 1.7;
 }
+
 #message {
-  line-height: 1.6;
   color: #efca70;
+  line-height: 1.6;
 }
 </style>
 </head>
+
 <body>
 <main>
-  <h1>Académie MATHEMA</h1>
-  <div class="embleme">∞</div>
+
+  <img class="banniere"
+       src="banniere.webp"
+       alt="Académie MATHEMA : le Maître et les cinq héros">
 
   <section class="panel">
-    <h2>Bienvenue à l'Académie !</h2>
-    <p>Relève des défis, découvre tes pouvoirs
-    et progresse en mathématiques !</p>
+
+    <h1>Bienvenue à l'Académie MATHEMA !</h1>
+
+    <p>Entre dans l'Académie, découvre tes pouvoirs,
+    relève des défis et progresse en mathématiques !</p>
 
     <form id="accueil">
-      <label for="prenom">Ton prénom ou pseudonyme</label>
+
+      <label for="prenom">
+        Ton prénom ou pseudonyme
+      </label>
+
       <br>
-      <input id="prenom" type="text"
-        placeholder="Écris ton prénom..."
-        maxlength="40" required>
+
+      <input id="prenom"
+             type="text"
+             placeholder="Écris ton prénom..."
+             maxlength="40"
+             required>
+
       <br>
+
       <button type="submit">
-        Commencer mon aventure
+        Commencer mon test de positionnement
       </button>
+
     </form>
 
     <button class="secondary" id="connexion">
@@ -122,45 +187,77 @@ footer {
     </button>
 
     <p id="message" role="status"></p>
+
   </section>
 
   <section class="panel">
+
     <h2>Les 5 domaines de MATHEMA</h2>
+
     <div class="domaines">
+
       <div class="domaine" style="color:#529aff">
         <span class="symbole">∞</span>
-        Mathéo<br>Logique et raisonnement
+        <div class="nom">Mathéo</div>
+        Logique et raisonnement
       </div>
+
       <div class="domaine" style="color:#b779ff">
         <span class="symbole">Δ</span>
-        Géo<br>Géométrie et mesures
+        <div class="nom">Géo</div>
+        Géométrie, grandeurs et mesures
       </div>
+
       <div class="domaine" style="color:#45e58a">
         <span class="symbole">%</span>
-        Ana<br>Analyse et probabilités
+        <div class="nom">Ana</div>
+        Statistiques, probabilités et proportionnalité
       </div>
+
       <div class="domaine" style="color:#ff993d">
         <span class="symbole">X</span>
-        Ali<br>Algèbre
+        <div class="nom">Ali</div>
+        Algèbre
       </div>
+
       <div class="domaine" style="color:#ffda42">
         <span class="symbole">Σ</span>
-        Ari<br>Arithmétique
+        <div class="nom">Ari</div>
+        Arithmétique
       </div>
+
     </div>
+
   </section>
 
   <section class="panel">
+
     <h2>Ma progression</h2>
-    <p>Ton aventure commence bientôt.</p>
-    <p>Le test de positionnement permettra
-    de découvrir tes points forts.</p>
+
+    <p>Mon niveau global : non évalué</p>
+
+    <div class="progression"
+         aria-label="Progression non évaluée"></div>
+
+    <p>Ton aventure commence ici !</p>
+
+    <button class="secondary" id="resultats">
+      Voir mes résultats
+    </button>
+
+    <button class="secondary" id="missions">
+      Mes missions
+    </button>
+
+    <p id="progression-message" role="status"></p>
+
   </section>
 
   <footer>
     Nos différences font notre force,<br>
     nos erreurs construisent notre réussite.
   </footer>
+
 </main>
 
 <script>
@@ -169,18 +266,34 @@ const message = document.getElementById("message");
 document.getElementById("accueil")
 .addEventListener("submit", function(event) {
   event.preventDefault();
+
   const prenom = document.getElementById("prenom").value.trim();
+
   if (!prenom) return;
+
   message.textContent =
-    "Bienvenue, " + prenom +
-    " ! La création des profils sera disponible prochainement.";
+    "Bienvenue à MATHEMA, " + prenom +
+    " ! Le test de positionnement sera bientôt disponible.";
 });
 
 document.getElementById("connexion")
 .addEventListener("click", function() {
   message.textContent =
-    "La connexion par code personnel sera disponible après la configuration de la base de données.";
+    "La connexion par code personnel sera bientôt disponible.";
+});
+
+document.getElementById("resultats")
+.addEventListener("click", function() {
+  document.getElementById("progression-message").textContent =
+    "Tes résultats apparaîtront ici après ton test de positionnement.";
+});
+
+document.getElementById("missions")
+.addEventListener("click", function() {
+  document.getElementById("progression-message").textContent =
+    "Tes premières missions seront bientôt disponibles !";
 });
 </script>
+
 </body>
 </html>
