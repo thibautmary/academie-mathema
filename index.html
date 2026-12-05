@@ -273,18 +273,30 @@ footer {
 <script>
 const message = document.getElementById("message");
 
+
 document.getElementById("accueil")
 .addEventListener("submit", function(event) {
-  event.preventDefault();
+    event.preventDefault();
 
-  const prenom = document.getElementById("prenom").value.trim();
+    const prenom = document.getElementById("prenom").value.trim();
 
-  if (!prenom) return;
+    if (prenom.length < 2 || prenom.length > 30) {
+        message.textContent = "Choisis un pseudonyme de 2 à 30 caractères.";
+        return;
+    }
 
-  message.textContent =
-    "Bienvenue à MATHEMA, " + prenom +
-    " ! Le test de positionnement sera bientôt disponible.";
+    const turnstileToken = window.turnstile?.getResponse();
+
+    if (!turnstileToken) {
+        message.textContent = "Attends la verification de securite.";
+        return;
+    }
+
+    message.textContent =
+        "Bienvenue a MATHEMA, " + prenom +
+        " ! Verification de securite reussie.";
 });
+
 
 document.getElementById("connexion")
 .addEventListener("click", function() {
