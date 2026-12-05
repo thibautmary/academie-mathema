@@ -274,8 +274,9 @@ footer {
 const message = document.getElementById("message");
 
 
+
 document.getElementById("accueil")
-.addEventListener("submit", function(event) {
+.addEventListener("submit", async function(event) {
     event.preventDefault();
 
     const prenom = document.getElementById("prenom").value.trim();
@@ -288,14 +289,44 @@ document.getElementById("accueil")
     const turnstileToken = window.turnstile?.getResponse();
 
     if (!turnstileToken) {
-        message.textContent = "Attends la verification de securite.";
+        message.textContent = "Attends la vérification de sécurité.";
         return;
     }
 
-    message.textContent =
-        "Bienvenue a MATHEMA, " + prenom +
-        " ! Verification de securite reussie.";
+    const bouton = this.querySelector('button[type="submit"]');
+    bouton.disabled = true;
+
+    message.textContent = "Création de ton compte en cours...";
+
+    try {
+        const { data, error } = await supabaseClient.functions.invoke(
+            "inscription-mathema",
+            {
+                body: {
+                    prenom: prenom,
+                    turnstileToken: turnstileToken
+                }
+            }
+        );
+
+        if (error || !data?.success || !data?.code) {
+            message.textContent = "Inscription impossible. Réessaie dans quelques instants.";
+            return;
+        }
+
+        message.textContent =
+            "Bienvenue à MATHEMA, " + prenom +
+            " ! Ton code personnel est : " + data.code +
+            " — Conserve-le précieusement.";
+
+    } catch (error) {
+        message.textContent = "Erreur de connexion. Réessaie.";
+    } finally {
+        window.turnstile?.reset();
+        bouton.disabled = false;
+    }
 });
+
 
 
 document.getElementById("connexion")
