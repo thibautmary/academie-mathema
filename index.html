@@ -150,6 +150,106 @@ footer {
   color: #efca70;
   line-height: 1.6;
 }
+/* Épreuve d'Ari */
+
+#epreuve-ari[hidden] {
+    display: none !important;
+}
+
+#epreuve-ari {
+    background: linear-gradient(145deg, #18243b, #101827);
+    border: 2px solid #ffd54a;
+    border-radius: 20px;
+    padding: 25px 15px;
+    margin: 25px auto;
+    max-width: 700px;
+    box-shadow: 0 0 25px rgba(255, 213, 74, 0.15);
+}
+
+#epreuve-ari h1 {
+    color: #ffd54a;
+    font-size: 65px;
+    margin: 0;
+    text-shadow: 0 0 20px #eab308;
+}
+
+#epreuve-ari h2 {
+    color: #ffd54a;
+    font-size: 28px;
+}
+
+#ari-progression {
+    color: #ffd54a;
+    font-weight: bold;
+}
+
+#ari-barre {
+    width: 90%;
+    height: 12px;
+    accent-color: #ffd54a;
+    margin-bottom: 20px;
+}
+
+#ari-question {
+    font-size: 22px;
+    line-height: 1.5;
+}
+
+#ari-support {
+    font-size: clamp(26px, 6vw, 42px);
+    font-weight: bold;
+    color: #ffd54a;
+    margin: 25px 0;
+    overflow-wrap: anywhere;
+}
+
+#ari-reponses {
+    display: grid;
+    gap: 12px;
+    margin: 20px 0;
+}
+
+#ari-reponses button {
+    background: #243650;
+    color: white;
+    border: 2px solid #64748b;
+    border-radius: 12px;
+    padding: 15px;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+#ari-reponses button.selectionne {
+    background: #ffd54a;
+    color: #101827;
+    border-color: #ffd54a;
+}
+
+#ari-reponses input:not([type="checkbox"]):not([type="radio"]) {
+    width: 100%;
+    padding: 15px;
+    font-size: 22px;
+    text-align: center;
+    border: 2px solid #ffd54a;
+    border-radius: 10px;
+}
+
+#ari-valider {
+    background: #ffd54a;
+    color: #101827;
+    font-weight: bold;
+}
+
+#ari-passer {
+    background: transparent;
+    color: white;
+    border: 1px solid #64748b;
+}
+
+#ari-message {
+    color: #ffd54a;
+    min-height: 24px;
+}
 </style>
 </head>
 
@@ -229,7 +329,40 @@ footer {
         hidden>
     Se déconnecter
 </button>
+<button id="commencer-ari"
+        type="button"
+        hidden>
+    Commencer mon épreuve d'Ari
+</button>
+      <section id="epreuve-ari" hidden>
 
+    <h1>Σ</h1>
+
+    <h2>Épreuve d'Ari</h2>
+
+    <p>Numération et décomposition des nombres</p>
+
+    <p id="ari-progression">Question 1 sur 10</p>
+
+    <progress id="ari-barre" value="1" max="10"></progress>
+
+    <h3 id="ari-question"></h3>
+
+    <div id="ari-support"></div>
+
+    <div id="ari-reponses"></div>
+
+    <button id="ari-valider" type="button">
+        Valider ma réponse
+    </button>
+
+    <button id="ari-passer" type="button">
+        Je ne sais pas
+    </button>
+
+    <p id="ari-message" role="status"></p>
+
+</section>
   </section>
 
   <section class="panel">
@@ -468,7 +601,7 @@ message.textContent =
     " ! Heureux de te retrouver à l'Académie MATHEMA.";
 
 document.getElementById("deconnexion").hidden = false;
-
+document.getElementById("commencer-ari").hidden = false;
 
     } catch (error) {
         message.textContent = "Erreur de connexion. Réessaie.";
@@ -495,6 +628,16 @@ document.getElementById("deconnexion")
         }
 
         this.hidden = true;
+        document.getElementById("commencer-ari").hidden = true;
+document.getElementById("epreuve-ari").hidden = true;
+
+epreuveAriActive = false;
+indexQuestionAri = 0;
+reponsesAri = [];
+selectionAri = null;
+
+document.getElementById("ari-reponses").replaceChildren();
+document.getElementById("ari-message").textContent = "";
 
         document.getElementById("accueil").hidden = false;
         document.getElementById("connexion").hidden = false;
@@ -544,7 +687,7 @@ async function restaurerSession() {
         document.getElementById("connexion").hidden = true;
         document.getElementById("form-connexion").hidden = true;
         document.getElementById("deconnexion").hidden = false;
-
+document.getElementById("commencer-ari").hidden = false;
         const { data: profil, error: erreurProfil } =
             await supabaseClient
                 .from("eleves")
@@ -568,7 +711,380 @@ async function restaurerSession() {
     }
 }
 
-restaurerSession();
+/* Questionnaire officiel d'Ari */
+
+const questionsAri = [
+    {
+        id: 1,
+        type: "choix",
+        question: "Combien existe-t-il de chiffres dans notre système de numération décimale ?",
+        choix: ["9", "10", "100", "Une infinité"]
+    },
+    {
+        id: 2,
+        type: "texte",
+        question: "Écris en toutes lettres le nombre suivant :",
+        support: "305 042"
+    },
+    {
+        id: 3,
+        type: "nombre",
+        question: "Écris en chiffres le nombre suivant :",
+        support: "Deux millions trente mille huit"
+    },
+    {
+        id: 4,
+        type: "chiffre",
+        question: "Quel est le chiffre des dizaines de mille dans le nombre suivant ?",
+        support: "583 741"
+    },
+    {
+        id: 5,
+        type: "nombre",
+        question: "Quelle est la valeur du chiffre 6 dans le nombre suivant ?",
+        support: "264 813"
+    },
+    {
+        id: 6,
+        type: "choix",
+        question: "On peut supprimer le zéro de 4 072 pour obtenir 472 sans changer la valeur du nombre.",
+        choix: ["Vrai", "Faux"]
+    },
+    {
+        id: 7,
+        type: "multiple",
+        question: "Sélectionne toutes les décompositions égales au nombre suivant :",
+        support: "52 406",
+        choix: [
+            "50 000 + 2 000 + 400 + 6",
+            "50 000 + 2 000 + 40 + 6",
+            "52 × 1 000 + 406",
+            "5 × 10 000 + 2 × 100 + 406"
+        ]
+    },
+    {
+        id: 8,
+        type: "nombre",
+        question: "Quel nombre correspond à cette décomposition ?",
+        support: "7 × 100 000 + 3 × 1 000 + 5 × 10 + 2"
+    },
+    {
+        id: 9,
+        type: "nombre",
+        question: "Combien de dizaines entières contient le nombre suivant ?",
+        support: "4 738"
+    },
+    {
+        id: 10,
+        type: "choix",
+        question: "250 centaines représentent exactement 25 milliers.",
+        choix: ["Vrai", "Faux"]
+    }
+];
+
+let indexQuestionAri = 0;
+let reponsesAri = [];
+let selectionAri = null;
+
+    /* Affichage des questions d'Ari */
+
+function afficherQuestionAri() {
+
+    const q = questionsAri[indexQuestionAri];
+
+    const support = document.getElementById("ari-support");
+    const zone = document.getElementById("ari-reponses");
+
+    selectionAri = null;
+
+    document.getElementById("ari-progression").textContent =
+        "Question " + (indexQuestionAri + 1) + " sur 10";
+
+    document.getElementById("ari-barre").value =
+        indexQuestionAri + 1;
+
+    document.getElementById("ari-question").textContent =
+        q.question;
+
+    support.textContent = q.support || "";
+
+    zone.replaceChildren();
+
+    document.getElementById("ari-message").textContent = "";
+
+    if (q.type === "choix" || q.type === "multiple") {
+
+        if (q.type === "multiple") {
+            selectionAri = [];
+        }
+
+        q.choix.forEach((choix, i) => {
+
+            const bouton = document.createElement("button");
+
+            bouton.type = "button";
+            bouton.textContent = choix;
+            bouton.setAttribute("aria-pressed", "false");
+
+            bouton.addEventListener("click", () => {
+
+                if (q.type === "multiple") {
+
+                    if (selectionAri.includes(i)) {
+                        selectionAri = selectionAri.filter(
+                            valeur => valeur !== i
+                        );
+                    } else {
+                        selectionAri.push(i);
+                    }
+
+                    bouton.classList.toggle(
+                        "selectionne",
+                        selectionAri.includes(i)
+                    );
+
+                    bouton.setAttribute(
+                        "aria-pressed",
+                        String(selectionAri.includes(i))
+                    );
+
+                } else {
+
+                    zone.querySelectorAll("button").forEach(b => {
+                        b.classList.remove("selectionne");
+                        b.setAttribute("aria-pressed", "false");
+                    });
+
+                    selectionAri = i;
+                    bouton.classList.add("selectionne");
+                    bouton.setAttribute("aria-pressed", "true");
+                }
+
+            });
+
+            zone.appendChild(bouton);
+        });
+
+    } else if (q.type === "texte" || q.type === "nombre") {
+
+        const champ = document.createElement("input");
+
+        champ.type = "text";
+        champ.id = "ari-saisie";
+        champ.autocomplete = "off";
+        champ.maxLength = 200;
+        champ.placeholder = "Écris ta réponse ici";
+        champ.setAttribute("aria-label", "Ta réponse");
+
+        if (q.type === "nombre") {
+
+            champ.inputMode = "numeric";
+            champ.maxLength = 30;
+
+            champ.addEventListener("input", () => {
+
+                const chiffres = champ.value.replace(/\D/g, "");
+
+                champ.value = chiffres.replace(
+                    /\B(?=(\d{3})+(?!\d))/g,
+                    " "
+                );
+
+                selectionAri = chiffres;
+            });
+
+        } else {
+
+            champ.addEventListener("input", () => {
+                selectionAri = champ.value.trim();
+            });
+
+        }
+
+        zone.appendChild(champ);
+
+    } else if (q.type === "chiffre") {
+
+        support.textContent = "";
+
+        const ligne = document.createElement("div");
+
+        ligne.style.display = "flex";
+        ligne.style.justifyContent = "center";
+        ligne.style.flexWrap = "wrap";
+        ligne.style.gap = "6px";
+
+        let position = 0;
+
+        for (const chiffre of q.support) {
+
+            if (chiffre === " ") {
+
+                const espace = document.createElement("span");
+                espace.style.width = "12px";
+                ligne.appendChild(espace);
+                continue;
+
+            }
+
+            const bouton = document.createElement("button");
+            const rang = position++;
+
+            bouton.type = "button";
+            bouton.textContent = chiffre;
+            bouton.setAttribute("aria-pressed", "false");
+
+            bouton.addEventListener("click", () => {
+
+                ligne.querySelectorAll("button").forEach(b => {
+                    b.classList.remove("selectionne");
+                    b.setAttribute("aria-pressed", "false");
+                });
+
+                selectionAri = rang;
+                bouton.classList.add("selectionne");
+                bouton.setAttribute("aria-pressed", "true");
+
+            });
+
+            ligne.appendChild(bouton);
+        }
+
+        zone.appendChild(ligne);
+    }
+}
+/* Navigation dans l'épreuve d'Ari */
+
+let epreuveAriActive = false;
+
+function commencerEpreuveAri() {
+
+    indexQuestionAri = 0;
+    reponsesAri = [];
+    selectionAri = null;
+    epreuveAriActive = true;
+
+    document.getElementById("epreuve-ari").hidden = false;
+    document.getElementById("ari-valider").hidden = false;
+    document.getElementById("ari-passer").hidden = false;
+
+    afficherQuestionAri();
+
+    document.getElementById("epreuve-ari").scrollIntoView({
+        behavior: "smooth"
+    });
+}
+
+function enregistrerReponseAri(passer = false) {
+
+    if (!epreuveAriActive) {
+        return;
+    }
+
+    const q = questionsAri[indexQuestionAri];
+
+    const messageAri = document.getElementById("ari-message");
+
+    if (!passer) {
+
+        if (
+            selectionAri === null ||
+            selectionAri === "" ||
+            (Array.isArray(selectionAri) &&
+             selectionAri.length === 0)
+        ) {
+            messageAri.textContent =
+                "Choisis une réponse ou appuie sur Je ne sais pas.";
+            return;
+        }
+    }
+
+    reponsesAri.push({
+        question_id: q.id,
+        reponse: passer ? null : selectionAri
+    });
+
+    indexQuestionAri++;
+
+    if (indexQuestionAri < questionsAri.length) {
+
+        afficherQuestionAri();
+
+        messageAri.textContent =
+            "Continue comme ça ! Avançons ensemble.";
+
+    } else {
+
+        terminerEpreuveAri();
+
+    }
+}
+
+function terminerEpreuveAri() {
+
+    epreuveAriActive = false;
+
+    document.getElementById("ari-progression").textContent =
+        "Épreuve terminée !";
+
+    document.getElementById("ari-barre").value = 10;
+
+    document.getElementById("ari-question").textContent =
+        "Bravo ! Tu es arrivé au bout de ton épreuve.";
+
+    document.getElementById("ari-support").textContent = "";
+
+    document.getElementById("ari-reponses").replaceChildren();
+
+    document.getElementById("ari-valider").hidden = true;
+    document.getElementById("ari-passer").hidden = true;
+
+    document.getElementById("ari-message").textContent =
+        "La correction et la sauvegarde seront bientôt disponibles.";
+}
+
+document.getElementById("ari-valider")
+    .addEventListener("click", () => {
+        enregistrerReponseAri(false);
+    });
+
+document.getElementById("ari-passer")
+    .addEventListener("click", () => {
+        enregistrerReponseAri(true);
+    });  
+  document.getElementById("commencer-ari")
+    .addEventListener("click", async function () {
+
+        this.disabled = true;
+
+        try {
+
+            const { data, error } =
+                await supabaseClient.auth.getUser();
+
+            if (error || !data?.user) {
+
+                message.textContent =
+                    "Connecte-toi pour commencer ton épreuve.";
+
+                return;
+            }
+
+            commencerEpreuveAri();
+
+            this.hidden = true;
+
+        } catch (error) {
+
+            message.textContent =
+                "Impossible de démarrer ton épreuve. Réessaie.";
+
+        } finally {
+
+            this.disabled = false;
+        }
+    });
+    restaurerSession();
 </script>
 
 </body>
