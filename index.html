@@ -196,6 +196,31 @@ footer {
       J'ai déjà un code personnel
     </button>
 
+<form id="form-connexion" hidden>
+
+    <label for="code-personnel">
+        Ton code personnel
+    </label>
+
+    <br>
+
+    <input id="code-personnel"
+           type="password"
+           placeholder="MTHA-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX"
+           maxlength="34"
+           autocomplete="off"
+           required>
+
+    <br>
+
+    <div id="turnstile-connexion"></div>
+
+    <button type="submit">
+        Retrouver mon espace personnel
+    </button>
+
+</form>
+
     <p id="message" role="status"></p>
 
   </section>
@@ -329,11 +354,105 @@ document.getElementById("accueil")
 
 
 
+
+let widgetConnexion = null;
+
 document.getElementById("connexion")
 .addEventListener("click", function() {
-  message.textContent =
-    "La connexion par code personnel sera bientôt disponible.";
+
+    if (!window.turnstile) {
+        message.textContent =
+            "Attends le chargement de la vérification de sécurité.";
+        return;
+    }
+
+    document.getElementById("accueil").hidden = true;
+    document.getElementById("form-connexion").hidden = false;
+
+    this.hidden = true;
+    message.textContent = "";
+
+    if (widgetConnexion === null) {
+        widgetConnexion = window.turnstile.render(
+            "#turnstile-connexion",
+            {
+                sitekey: document.querySelector("#accueil .cf-turnstile").dataset.sitekey,
+                theme: "dark"
+            }
+        );
+    }
+
+    document.getElementById("code-personnel").focus();
 });
+
+document.getElementById("form-connexion")
+.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const code = document.getElementById("code-personnel")
+        .value.trim().toUpperCase();
+
+    if (!/^MTHA(-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{4}){6}$/.test(code)) {
+        message.textContent = "Code personnel invalide.";
+        return;
+    }
+
+    const turnstileToken = widgetConnexion !== null
+        ? window.turnstile?.getResponse(widgetConnexion)
+        : null;
+
+    if (!turnstileToken) {
+        message.textContent = "Attends la vérification de sécurité.";
+        return;
+    }
+
+    const bouton = this.querySelector('button[type="submit"]');
+    bouton.disabled = true;
+
+    message.textContent = "Connexion en cours...";
+
+    try {
+        const { data, error } = await supabaseClient.functions.invoke(
+            "connexion-mathema",
+            {
+                body: {
+                    code: code,
+                    turnstileToken: turnstileToken
+                }
+            }
+        );
+
+        if (error || !data?.success || !data?.session) {
+            message.textContent = "Connexion impossible. Vérifie ton code ou réessaie plus tard.";
+            return;
+        }
+
+        const { error: erreurSession } =
+            await supabaseClient.auth.setSession({
+                access_token: data.session.access_token,
+                refresh_token: data.session.refresh_token
+            });
+
+        if (erreurSession) {
+            message.textContent = "Impossible d'ouvrir ta session.";
+            return;
+        }
+
+        document.getElementById("code-personnel").value = "";
+        this.hidden = true;
+
+        message.textContent =
+            "Bienvenue à MATHEMA ! Tu es connecté à ton espace personnel.";
+
+    } catch (error) {
+        message.textContent = "Erreur de connexion. Réessaie.";
+    } finally {
+        bouton.disabled = false;
+        window.turnstile?.reset(widgetConnexion);
+    }
+});
+
 
 document.getElementById("resultats")
 .addEventListener("click", function() {
