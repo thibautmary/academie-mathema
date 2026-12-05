@@ -442,8 +442,24 @@ document.getElementById("form-connexion")
         document.getElementById("code-personnel").value = "";
         this.hidden = true;
 
-        message.textContent =
-            "Bienvenue à MATHEMA ! Tu es connecté à ton espace personnel.";
+       
+const { data: profil, error: erreurProfil } =
+    await supabaseClient
+        .from("eleves")
+        .select("prenom")
+        .eq("id", data.eleve_id)
+        .single();
+
+if (erreurProfil || !profil) {
+    message.textContent =
+        "Tu es connecté, mais ton profil est indisponible.";
+    return;
+}
+
+message.textContent =
+    "Bienvenue, " + profil.prenom +
+    " ! Heureux de te retrouver à l'Académie MATHEMA.";
+
 
     } catch (error) {
         message.textContent = "Erreur de connexion. Réessaie.";
