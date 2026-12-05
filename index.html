@@ -250,6 +250,27 @@ footer {
     color: #ffd54a;
     min-height: 24px;
 }
+/* Chiffres cliquables - Question 4 */
+
+#ari-reponses .ari-chiffres {
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+}
+
+#ari-reponses .ari-chiffres button {
+    width: clamp(24px, 9vw, 55px);
+    min-width: 0;
+    height: 65px;
+    flex: 0 1 auto;
+    margin: 0;
+    padding: 0;
+    font-size: clamp(20px, 5vw, 32px);
+}
+
+#ari-reponses .ari-chiffres span {
+    flex-shrink: 0;
+}
 </style>
 </head>
 
@@ -911,9 +932,9 @@ function afficherQuestionAri() {
 
         ligne.style.display = "flex";
         ligne.style.justifyContent = "center";
-        ligne.style.flexWrap = "wrap";
+       ligne.style.flexWrap = "nowrap";
         ligne.style.gap = "6px";
-
+ligne.className = "ari-chiffres";
         let position = 0;
 
         for (const chiffre of q.support) {
