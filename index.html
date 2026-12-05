@@ -223,6 +223,13 @@ footer {
 
     <p id="message" role="status"></p>
 
+<button class="secondary"
+        id="deconnexion"
+        type="button"
+        hidden>
+    Se déconnecter
+</button>
+
   </section>
 
   <section class="panel">
@@ -460,12 +467,53 @@ message.textContent =
     "Bienvenue, " + profil.prenom +
     " ! Heureux de te retrouver à l'Académie MATHEMA.";
 
+document.getElementById("deconnexion").hidden = false;
+
 
     } catch (error) {
         message.textContent = "Erreur de connexion. Réessaie.";
     } finally {
         bouton.disabled = false;
         window.turnstile?.reset(widgetConnexion);
+    }
+});
+
+document.getElementById("deconnexion")
+.addEventListener("click", async function() {
+
+    this.disabled = true;
+
+    try {
+        const { error } = await supabaseClient.auth.signOut({
+            scope: "local"
+        });
+
+        if (error) {
+            message.textContent =
+                "Déconnexion impossible. Réessaie.";
+            return;
+        }
+
+        this.hidden = true;
+
+        document.getElementById("accueil").hidden = false;
+        document.getElementById("connexion").hidden = false;
+        document.getElementById("form-connexion").hidden = true;
+
+        document.getElementById("prenom").value = "";
+        document.getElementById("code-personnel").value = "";
+        document.getElementById("progression-message").textContent = "";
+
+        window.turnstile?.reset();
+
+        message.textContent =
+            "Tu es bien déconnecté. À bientôt à MATHEMA !";
+
+    } catch (error) {
+        message.textContent =
+            "Erreur de déconnexion. Réessaie.";
+    } finally {
+        this.disabled = false;
     }
 });
 
