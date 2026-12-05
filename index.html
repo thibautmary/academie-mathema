@@ -529,6 +529,46 @@ document.getElementById("missions")
   document.getElementById("progression-message").textContent =
     "Tes premières missions seront bientôt disponibles !";
 });
+
+async function restaurerSession() {
+
+    try {
+        const { data, error } =
+            await supabaseClient.auth.getUser();
+
+        if (error || !data?.user) {
+            return;
+        }
+
+        document.getElementById("accueil").hidden = true;
+        document.getElementById("connexion").hidden = true;
+        document.getElementById("form-connexion").hidden = true;
+        document.getElementById("deconnexion").hidden = false;
+
+        const { data: profil, error: erreurProfil } =
+            await supabaseClient
+                .from("eleves")
+                .select("prenom")
+                .eq("id", data.user.id)
+                .single();
+
+        if (erreurProfil || !profil) {
+            message.textContent =
+                "Tu es connecté, mais ton profil est indisponible.";
+            return;
+        }
+
+        message.textContent =
+            "Bienvenue, " + profil.prenom +
+            " ! Heureux de te retrouver à l'Académie MATHEMA.";
+
+    } catch (error) {
+        message.textContent =
+            "Impossible de restaurer ta session.";
+    }
+}
+
+restaurerSession();
 </script>
 
 </body>
