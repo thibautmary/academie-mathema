@@ -304,6 +304,22 @@ footer {
     #ari-reponses .ari-pave { grid-template-columns: minmax(0, 1fr); gap: 12px; }
     #ari-reponses .ari-groupe-manuscrit { width: min(100%, 300px); margin-inline: auto; }
 }
+/* V4 — Bilan de positionnement et recommandations */
+#ari-reponses .ari-bilan { text-align:left; min-width:0; color:#f1f5f9; }
+.ari-bilan h3 { color:#ffd54a; font-size:clamp(20px,4vw,25px); margin:22px 0 10px; }
+.ari-bilan h4 { font-size:18px; margin:0 0 5px; overflow-wrap:anywhere; }
+.ari-bilan p { margin:6px 0; font-size:16px; }
+.ari-bilan .ari-bilan-note { color:#cbd5e1; font-size:15px; }
+.ari-bilan .ari-pouvoir, .ari-bilan .ari-ressource { border:1px solid #53637c; border-radius:12px; background:#223149; padding:14px; margin:10px 0; overflow-wrap:anywhere; }
+.ari-bilan .ari-pouvoir { border-left:5px solid var(--pouvoir); }
+.ari-bilan .maitrise { --pouvoir:#72e6a3; }
+.ari-bilan .developpement { --pouvoir:#8bc4ff; }
+.ari-bilan .eveil { --pouvoir:#ffd54a; }
+.ari-bilan .ari-niveau { color:var(--pouvoir); font-weight:bold; }
+.ari-bilan .ari-nouveau { border-left:5px solid #aebdd4; }
+.ari-bilan details summary { cursor:pointer; font-weight:bold; color:#ffd54a; }
+.ari-bilan li { margin:8px 0; line-height:1.55; }
+.ari-bilan small { display:block; margin-top:8px; }
 </style>
 </head>
 
@@ -686,6 +702,7 @@ document.getElementById("deconnexion")
 document.getElementById("epreuve-ari").hidden = true;
 
 epreuveAriActive = false;
+ dernierBilanAri = null;
 arreterVocalAri();
 indexQuestionAri = 0;
 reponsesAri = [];
@@ -718,14 +735,22 @@ document.getElementById("ari-message").textContent = "";
 
 document.getElementById("resultats")
 .addEventListener("click", function() {
-  document.getElementById("progression-message").textContent =
-    "Tes résultats apparaîtront ici après ton test de positionnement.";
+  if (dernierBilanAri) {
+    document.getElementById("ari-bilan").scrollIntoView({behavior:"smooth",block:"start"});
+  } else {
+    document.getElementById("progression-message").textContent =
+      "Tes résultats apparaîtront ici après ton test de positionnement.";
+  }
 });
 
 document.getElementById("missions")
 .addEventListener("click", function() {
-  document.getElementById("progression-message").textContent =
-    "Tes premières missions seront bientôt disponibles !";
+  if (dernierBilanAri) {
+    document.getElementById("ari-parcours").scrollIntoView({behavior:"smooth",block:"start"});
+  } else {
+    document.getElementById("progression-message").textContent =
+      "Tes premières missions seront bientôt disponibles !";
+  }
 });
 
 async function restaurerSession() {
@@ -1268,12 +1293,190 @@ ligne.className = "ari-chiffres";
         zone.appendChild(ligne);
     }
 }
+/* V4 — Correction, diagnostic et orientation d'Ari. Aucun envoi de données. */
+const ressourcesAri = [
+    {id:"ARI-01", questions:[1], titre:"La différence entre un chiffre et un nombre", exercice:"Construire plusieurs nombres avec les dix cartes-chiffres."},
+    {id:"ARI-02", questions:[2], titre:"Lire les grands nombres", exercice:"Lire des nombres classe par classe : millions, milliers, unités."},
+    {id:"ARI-03", questions:[3], titre:"Écrire les grands nombres", exercice:"Écrire des nombres dictés dans un tableau de numération."},
+    {id:"ARI-04", questions:[4,5], titre:"Le rang et la valeur d'un chiffre", exercice:"Repérer un chiffre dans le tableau et calculer sa valeur."},
+    {id:"ARI-05", questions:[6], titre:"Le secret du zéro", exercice:"Comparer des nombres avec et sans zéro de position."},
+    {id:"ARI-06", questions:[7,8], titre:"Décomposer et recomposer un nombre", exercice:"Associer plusieurs décompositions et reconstruire un nombre."},
+    {id:"ARI-07", questions:[9], titre:"Le chiffre et le nombre de dizaines", exercice:"Former des paquets de dix et compter les dizaines entières."},
+    {id:"ARI-08", questions:[10], titre:"Les échanges entre unités de numération", exercice:"Transformer des centaines en milliers, et inversement."}
+];
+const pouvoirsAri = [
+    {titre:"Le langage des nombres", questions:[1,2,3]},
+    {titre:"La valeur des chiffres", questions:[4,5]},
+    {titre:"Le secret du zéro", questions:[6]},
+    {titre:"La composition des nombres", questions:[7,8]},
+    {titre:"La maîtrise des quantités", questions:[9,10]}
+];
+const nouveauxAri = [
+    {id:"ARI-09", titre:"L'infiniment grand", nature:"Nouvel apprentissage de sixième", description:"Étendre la numération à la classe des milliards."},
+    {id:"ARI-10", titre:"L'ordre des nombres", nature:"Acquis du primaire à approfondir en sixième", description:"Comparer, ranger, encadrer et intercaler de grands nombres."},
+    {id:"ARI-11", titre:"Le repérage numérique", nature:"Acquis du primaire à approfondir en sixième", description:"Lire et placer des nombres sur une demi-droite graduée."}
+];
+const niveauxAri = {
+    maitrise:"Pouvoir maîtrisé",
+    developpement:"Pouvoir en développement",
+    eveil:"Pouvoir à éveiller"
+};
+
+function entierConfirmeAri(valeur) {
+    if (typeof valeur !== "string" && typeof valeur !== "number") return null;
+    const s = String(valeur).trim().replace(/[\s\u202f\u00a0]/gu,"");
+    if (!/^\d{1,30}$/.test(s)) return null;
+    return s.replace(/^0+(?=\d)/,"");
+}
+function lectureCorrecteAri(valeur) {
+    const s = nettoyerReponseVocaleAri(String(valeur)).toLowerCase()
+        .normalize("NFD").replace(/\p{M}/gu,"").replace(/[\s\-‐‑–]+/gu," ").trim();
+    // Les moteurs de dictée peuvent transcrire en chiffres, en lettres ou sous forme mixte.
+    return entierConfirmeAri(s) === "2030008" ||
+        /^(deux|2) millions (trente|30) mille (huit|8)$/.test(s);
+}
+function corrigerQuestionAri(id, valeur) {
+    if (valeur === null || valeur === undefined || valeur === "" ||
+        (Array.isArray(valeur) && valeur.length === 0)) return "non_demontre";
+    switch (id) {
+        case 1: return valeur === 1 ? "reussi" : "a_explorer";
+        case 2: return lectureCorrecteAri(valeur) ? "reussi" : "a_explorer";
+        case 3: return entierConfirmeAri(valeur) === "305042" ? "reussi" : "a_explorer";
+        case 4: return valeur === 1 ? "reussi" : "a_explorer"; // position du 8, index 1
+        case 5: return valeur === 2 ? "reussi" : "a_explorer";
+        case 6: return valeur === 1 ? "reussi" : "a_explorer";
+        case 7: {
+            if (!Array.isArray(valeur)) return "a_explorer";
+            const choix = new Set(valeur);
+            if (choix.size === 2 && choix.has(0) && choix.has(2)) return "reussi";
+            if ((choix.has(0) || choix.has(2)) && !(choix.has(1) && choix.has(3))) return "partiel";
+            return "a_explorer";
+        }
+        case 8: return entierConfirmeAri(valeur) === "803052" ? "reussi" : "a_explorer";
+        case 9: return entierConfirmeAri(valeur) === "473" ? "reussi" : "a_explorer";
+        case 10: return valeur === 0 ? "reussi" : "a_explorer";
+        default: return "non_demontre";
+    }
+}
+function indiceZeroAri(id, valeur) {
+    const attendu = id === 3 ? "305042" : "803052";
+    const n = entierConfirmeAri(valeur);
+    // Même suite de chiffres non nuls : omission, ajout ou déplacement possible des zéros.
+    return n !== null && n !== attendu && n.replace(/0/g,"") === attendu.replace(/0/g,"");
+}
+function conseilQuestionAri(id, valeur, etat) {
+    if (etat === "non_demontre") return "Une occasion de découvrir cette notion à ton rythme.";
+    switch(id) {
+        case 1: return valeur === 0 ? "Découvre pourquoi le zéro fait aussi partie des dix chiffres." : "Distingue les dix chiffres des nombres que l'on construit avec eux.";
+        case 2: return "Entraîne-toi à lire les classes de millions, milliers et unités.";
+        case 3: return indiceZeroAri(id,valeur) ? "Observe les places réservées aux zéros dans le tableau." : "Place les chiffres dans les bonnes colonnes du tableau.";
+        case 4: return "Repère les rangs en partant de la droite.";
+        case 5: return "Relie le rang du chiffre à sa valeur réelle.";
+        case 6: return "Observe comment un zéro de position modifie la valeur du nombre.";
+        case 7: return "Vérifie la valeur de chaque terme dans les différentes décompositions.";
+        case 8: return indiceZeroAri(id,valeur) ? "Pense aux rangs vides dans la reconstruction du nombre." : "Place chaque terme dans le tableau de numération.";
+        case 9: return entierConfirmeAri(valeur)==="3" ? "Distingue le chiffre des dizaines du nombre total de dizaines." : entierConfirmeAri(valeur)==="474" ? "Distingue l'arrondi du nombre de paquets complets de dix." : "Apprends à former des paquets complets de dix.";
+        case 10: return "Découvre les échanges : dix centaines forment un millier.";
+        default: return "";
+    }
+}
+function calculerBilanAri(reponses) {
+    const valeurs = new Map(reponses.map(r => [r.question_id,r.reponse]));
+    const details = questionsAri.map(q => {
+        const valeur=valeurs.get(q.id);
+        const etat=corrigerQuestionAri(q.id,valeur);
+        return {id:q.id, etat, valeur, conseil:etat==="reussi" ? "" : conseilQuestionAri(q.id,valeur,etat)};
+    });
+    const detail = id => details.find(d=>d.id===id);
+    const zero = [3,8].some(id=>indiceZeroAri(id,detail(id).valeur));
+    const bilan = pouvoirsAri.map((p,i)=>{
+        const etats=p.questions.map(id=>detail(id).etat);
+        let niveau=etats.every(e=>e==="reussi")?"maitrise":
+            etats.some(e=>e==="reussi"||e==="partiel")?"developpement":"eveil";
+        if(i===2 && ((niveau==="maitrise" && zero) ||
+            (niveau!=="maitrise" && [3,8].some(id=>detail(id).etat==="reussi")))) niveau="developpement";
+        return {...p,niveau};
+    });
+    const parcours=ressourcesAri.map(r=>{
+        const besoins=r.questions.map(detail).filter(d=>d.etat!=="reussi");
+        if(r.id==="ARI-05" && zero) {
+            for(const id of [3,8]) if(indiceZeroAri(id,detail(id).valeur)) besoins.push(detail(id));
+        }
+        const confirmerZero=r.id==="ARI-05" && bilan[2].niveau==="developpement";
+        return {...r, recommande:besoins.length>0||confirmerZero, conseils:[...new Set(besoins.map(d=>d.conseil).filter(Boolean))]};
+    });
+    return {details,pouvoirs:bilan,parcours,nouveaux:nouveauxAri};
+}
+let dernierBilanAri = null;
+
+function elementBilanAri(tag, texte, classe) {
+    const el=document.createElement(tag);
+    if(texte) el.textContent=texte;
+    if(classe) el.className=classe;
+    return el;
+}
+function afficherBilanAri(bilan) {
+    const zone=document.getElementById("ari-reponses");
+    zone.replaceChildren();
+    const racine=elementBilanAri("div","","ari-bilan");
+    racine.id="ari-bilan";
+    racine.append(
+        elementBilanAri("h3","Ton bilan de positionnement"),
+        elementBilanAri("p","Ton potentiel est immense ! Ensemble, nous allons révéler tes pouvoirs."),
+        elementBilanAri("p","Les cinq pouvoirs ci-dessous concernent les bases du primaire. Ce premier bilan sera confirmé pendant l'entraînement.","ari-bilan-note")
+    );
+    for(const p of bilan.pouvoirs) {
+        const carte=elementBilanAri("article","","ari-pouvoir "+p.niveau);
+        carte.append(elementBilanAri("h4",p.titre),
+            elementBilanAri("p",niveauxAri[p.niveau],"ari-niveau"),
+            elementBilanAri("p",p.niveau==="maitrise"?"Un défi pour confirmer et développer ton pouvoir.":p.niveau==="developpement"?"Un entraînement ciblé pour faire grandir ton pouvoir.":"Une occasion d'explorer et de révéler ce pouvoir."));
+        racine.append(carte);
+    }
+    const plan=elementBilanAri("section","","ari-plan");
+    plan.id="ari-parcours";
+    plan.append(elementBilanAri("h3","Ton parcours personnalisé"),
+        elementBilanAri("p","Voici les entraînements conseillés à partir de tes réponses. Les vidéos et les exercices interactifs sont en préparation.","ari-bilan-note"));
+    const recommandes=bilan.parcours.filter(r=>r.recommande);
+    if(!recommandes.length) plan.append(elementBilanAri("p","Bravo ! Tes réponses montrent de bonnes bases. Tu peux te préparer aux défis de confirmation."));
+    for(const r of recommandes) {
+        const carte=elementBilanAri("article","","ari-ressource");
+        carte.dataset.ressource=r.id;
+        carte.append(elementBilanAri("h4",r.titre),
+            elementBilanAri("p",r.conseils.join(" ")||"Reviens sur cette notion pour la confirmer."),
+            elementBilanAri("p","Entraînement prévu : "+r.exercice),
+            elementBilanAri("small","Vidéo explicative et exercices à venir."));
+        plan.append(carte);
+    }
+    const approfondir=bilan.parcours.filter(r=>!r.recommande);
+    if(approfondir.length) {
+        const details=elementBilanAri("details","","ari-ressource");
+        details.append(elementBilanAri("summary","Défis de confirmation et d'approfondissement ("+approfondir.length+")"));
+        const liste=elementBilanAri("ul");
+        for(const r of approfondir) liste.append(elementBilanAri("li",r.titre+" — "+r.exercice));
+        details.append(liste,elementBilanAri("small","Défis à venir."));
+        plan.append(details);
+    }
+    plan.append(elementBilanAri("h3","Tes prochains apprentissages en sixième"),
+        elementBilanAri("p","Pour tous les élèves, indépendamment du bilan. Ces pouvoirs ne sont pas évalués par le test initial.","ari-bilan-note"));
+    for(const r of bilan.nouveaux) {
+        const carte=elementBilanAri("article","","ari-ressource ari-nouveau");
+        carte.dataset.ressource=r.id;
+        carte.append(elementBilanAri("h4",r.titre),elementBilanAri("small",r.nature),
+            elementBilanAri("p",r.description),elementBilanAri("small","Leçon et entraînements à venir."));
+        plan.append(carte);
+    }
+    plan.append(elementBilanAri("p","À la fin du chapitre, l'épreuve de maîtrise validera tes bases et tes nouveaux apprentissages."));
+    racine.append(plan,elementBilanAri("p","Ce bilan est disponible pendant ta session. L'enregistrement de la progression sur ton profil sera ajouté à une prochaine version.","ari-bilan-note"));
+    zone.append(racine);
+}
+
 /* Navigation dans l'épreuve d'Ari */
 
 let epreuveAriActive = false;
 
 function commencerEpreuveAri() {
 
+    dernierBilanAri = null;
     indexQuestionAri = 0;
     reponsesAri = [];
     selectionAri = null;
@@ -1355,8 +1558,10 @@ function terminerEpreuveAri() {
     document.getElementById("ari-valider").hidden = true;
     document.getElementById("ari-passer").hidden = true;
 
+    dernierBilanAri = calculerBilanAri(reponsesAri);
+    afficherBilanAri(dernierBilanAri);
     document.getElementById("ari-message").textContent =
-        "La correction et la sauvegarde seront bientôt disponibles.";
+        "Chaque entraînement te permettra de révéler de nouveaux pouvoirs !";
 }
 
 document.getElementById("ari-valider")
