@@ -1093,8 +1093,24 @@ function afficherVocalAri(zone) {
                 confirmation.mettreAJour();
                 statut.textContent = "Vérifie que la transcription correspond à ce que tu as dit.";
             };
-            r.onerror = () => {
-                if (actif()) statut.textContent = "Micro indisponible ou voix non reconnue. Réessaie ou saisis ta réponse en lettres.";
+            r.onerror = e => {
+                if (!actif()) return;
+                const messages = {
+                    "not-allowed": "Micro non autorisé. Vérifie les permissions du site.",
+                    "service-not-allowed": "Service vocal non autorisé par le navigateur. Essaie dans Chrome ou vérifie ses paramètres.",
+                    "audio-capture": "Micro inaccessible. Vérifie le micro sélectionné et les paramètres de Windows.",
+                    "network": "Le service de reconnaissance vocale est inaccessible. Vérifie Internet ou essaie dans un autre navigateur.",
+                    "no-speech": "Aucune voix détectée. Réessaie en parlant près du micro.",
+                    "aborted": "Écoute interrompue. Tu peux réessayer.",
+                    "language-not-supported": "Le français n'est pas disponible pour ce service vocal."
+                };
+                const erreur = e.error || "inconnue";
+                statut.textContent = (messages[erreur] || "Reconnaissance vocale indisponible. Réessaie.") +
+                    " (Code : " + erreur + ")";
+                ecoute = false;
+                bouton.disabled = false;
+                bouton.textContent = "🎙 Parler";
+                document.getElementById("ari-valider").disabled = false;
             };
             r.onend = () => {
                 if (!actif()) return;
@@ -1110,9 +1126,12 @@ function afficherVocalAri(zone) {
             bouton.textContent = "⏹ Arrêter";
             statut.textContent = "Écoute en cours…";
             document.getElementById("ari-valider").disabled = true;
-        } catch (_) {
+        } catch (erreur) {
             ecoute = false;
-            statut.textContent = "Le micro n'a pas pu démarrer. Tu peux saisir ta réponse en lettres.";
+            bouton.disabled = false;
+            bouton.textContent = "🎙 Parler";
+            document.getElementById("ari-valider").disabled = false;
+            statut.textContent = "Le micro n'a pas pu démarrer. (Code : " + (erreur.name || "inconnu") + "). Tu peux saisir ta réponse en lettres.";
         }
     });
     zone.append(info, bouton, statut, note);
