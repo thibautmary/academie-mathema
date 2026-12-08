@@ -328,6 +328,27 @@ footer {
 .ari-bilan .ari-radar-legende span { display:inline-flex; align-items:center; gap:6px; color:#f1f5f9; }
 .ari-bilan .ari-radar-legende span::before { content:""; width:11px; height:11px; border-radius:50%; background:var(--pouvoir); flex:none; }
 
+
+/* V7 — Fiche de héros et carte des pouvoirs */
+.ari-bilan .ari-fiche-heros {
+    display:grid; grid-template-columns:minmax(0, 155px) minmax(0, 1fr);
+    gap:14px; align-items:center; margin:16px 0; padding:14px 10px;
+    background:radial-gradient(ellipse at center,#1d3853,#101f31 75%);
+    border:1px solid #b79b50; border-radius:14px;
+}
+.ari-bilan .ari-identite-heros { text-align:center; min-width:0; overflow-wrap:anywhere; }
+.ari-bilan .ari-identite-heros .avatar-portrait {
+    margin:10px auto; border:1px solid #a68b48; box-sizing:border-box;
+}
+.ari-bilan .ari-identite-heros .ari-surnom { color:#ffd54a; font-size:clamp(18px,3vw,23px); }
+.ari-bilan .ari-identite-heros .ari-identite-label { font-size:13px; color:#d5e0ed; }
+.ari-bilan .ari-identite-heros .ari-reve { font-size:15px; color:#ffd54a; font-weight:bold; }
+.ari-bilan .ari-fiche-heros .ari-radar { margin:0; padding:4px 0; border:0; background:none; min-width:0; }
+@media(max-width:580px) {
+    .ari-bilan .ari-fiche-heros { grid-template-columns:minmax(0,1fr); gap:8px; }
+    .ari-bilan .ari-identite-heros .avatar-portrait { max-width:110px; }
+}
+
 /* V6 — Choix de l'avatar, distinct de l'identité de l'élève */
 .avatar-choix { border:1px solid #b89b50; border-radius:14px; padding:14px; margin:18px auto; max-width:540px; }
 .avatar-choix legend { color:#efca70; font-weight:bold; padding:0 10px; }
@@ -574,6 +595,7 @@ footer {
 <script>
 const message = document.getElementById("message");
 
+let surnomMathema = "";
 let avatarMathema = null;
 let pouvoirReveMathema = null;
 let admissionCreee = false;
@@ -809,6 +831,7 @@ if (erreurProfil || !profil) {
     return;
 }
 
+surnomMathema = profil.prenom;
 message.textContent =
     "Bienvenue, " + profil.prenom +
     " ! Heureux de te retrouver à l'Académie MATHEMA.";
@@ -843,6 +866,7 @@ document.getElementById("deconnexion")
         this.hidden = true;
         document.getElementById("commencer-ari").hidden = true;
 document.getElementById("epreuve-ari").hidden = true;
+surnomMathema = "";
 avatarMathema = null;
 pouvoirReveMathema=null;
 admissionCreee=false;
@@ -933,6 +957,7 @@ document.getElementById("commencer-ari").hidden = true;
             return;
         }
 
+        surnomMathema = profil.prenom;
         message.textContent =
             "Bienvenue, " + profil.prenom +
             " ! Heureux de te retrouver à l'Académie MATHEMA.";
@@ -1632,6 +1657,31 @@ function afficherRadarAri(pouvoirs) {
     figure.append(legende,elementBilanAri("p","Chaque axe représente un pouvoir : plus le point est éloigné du centre, plus le pouvoir est maîtrisé. Ce n'est pas une note.","ari-bilan-note"));
     return figure;
 }
+function afficherFicheHerosAri(pouvoirs) {
+    const radar = afficherRadarAri(pouvoirs);
+    if (!avatarValide(avatarMathema) || !pouvoirValide(pouvoirReveMathema)) return radar;
+    const fiche = elementBilanAri("section","","ari-fiche-heros");
+    const identite = elementBilanAri("div","","ari-identite-heros");
+    identite.append(
+        elementBilanAri("p","Ton identité de héros","ari-identite-label"),
+        elementBilanAri("h4",surnomMathema || "Ton héros","ari-surnom")
+    );
+    const portrait = elementBilanAri("span","","avatar-portrait " + avatarMathema);
+    portrait.setAttribute("role","img");
+    portrait.setAttribute("aria-label","Ton avatar " + (avatarMathema === "garcon" ? "garçon" : "fille") + ", noir et or");
+    const nomsPouvoirs = {
+        vol:"Voler à la vitesse du son",
+        vitesse:"Courir à la vitesse de la lumière",
+        force:"Posséder une force surhumaine",
+        invisible:"Devenir invisible"
+    };
+    identite.append(portrait,
+        elementBilanAri("p","Ton super-pouvoir rêvé","ari-identite-label"),
+        elementBilanAri("p",nomsPouvoirs[pouvoirReveMathema],"ari-reve")
+    );
+    fiche.append(identite,radar);
+    return fiche;
+}
 function afficherBilanAri(bilan) {
     const zone=document.getElementById("ari-reponses");
     zone.replaceChildren();
@@ -1642,7 +1692,7 @@ function afficherBilanAri(bilan) {
         elementBilanAri("p","Ton potentiel est immense ! Ensemble, nous allons révéler tes pouvoirs."),
         elementBilanAri("p","Les cinq pouvoirs ci-dessous concernent les bases du primaire. Ce premier bilan sera confirmé pendant l'entraînement.","ari-bilan-note")
     );
-    racine.append(afficherRadarAri(bilan.pouvoirs));
+    racine.append(afficherFicheHerosAri(bilan.pouvoirs));
     for(const p of bilan.pouvoirs) {
         const carte=elementBilanAri("article","","ari-pouvoir "+p.niveau);
         carte.append(elementBilanAri("h4",p.titre),
