@@ -275,7 +275,7 @@ footer {
 /* Pavé manuscrit et micro */
 #ari-reponses .ari-pave {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: clamp(10px, 2.5vw, 22px);
     align-items: start;
 }
@@ -1222,7 +1222,7 @@ function reconnaitreChiffreAri(canvas) {
 
 function afficherManuscritAri(zone) {
     const info=document.createElement("p");
-    info.textContent="Écris un chiffre par case avec ton doigt, ton stylet ou ta souris. Place les unités dans la dernière case et utilise les espaces pour former les groupes de trois (sur téléphone, les groupes se lisent de haut en bas). Laisse les cases de gauche inutilisées vides.";
+    info.textContent="Écris un chiffre par case avec ton doigt, ton stylet ou ta souris. Place les unités dans la dernière case. Les six cases sont réparties en deux groupes de trois (sur téléphone, les groupes se lisent de haut en bas). Laisse les cases de gauche inutilisées vides.";
     const grille=document.createElement("div");
     grille.className="ari-pave";
     const pads=[];
@@ -1250,7 +1250,7 @@ function afficherManuscritAri(zone) {
         statut.textContent="Lorsque tu as terminé, appuie sur Reconnaître mon écriture.";
     }
     let groupe;
-    for(let i=0;i<9;i++){
+    for(let i=0;i<6;i++){
         if(i%3===0) {
             groupe=document.createElement("div");
             groupe.className="ari-groupe-manuscrit";
