@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a1428">
+<title>MATHEMA – Duel V30</title>
+<style>
+:root{color-scheme:dark;--navy:#081224;--panel:#101e34;--gold:#e9bd67;--cream:#f6ead1;--blue:#35bbff;--red:#fa5e66;--muted:#9facbf}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#253c57 0%,#101b30 38%,#070e1d 90%);color:#f7f9fd;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.42;cursor:not-allowed}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #6bcaff;outline-offset:3px}button{touch-action:manipulation}
+.wrap{max-width:1180px;margin:auto;padding:clamp(12px,2.5vw,28px)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:15px}.brand{display:flex;align-items:center;gap:11px}.logo{width:43px;height:43px;display:grid;place-items:center;border:1px solid #ae8648;border-radius:50%;font-size:29px;font-family:Georgia,serif;color:var(--gold);box-shadow:inset 0 0 10px #d9aa3936}.brand h1{font:700 clamp(20px,4vw,28px) Georgia,serif;letter-spacing:.12em;color:var(--gold);margin:0}.brand p{font-size:11px;color:#b3c2d8;margin:2px 0;letter-spacing:.10em;text-transform:uppercase}.topactions{display:flex;gap:8px}.secondary{padding:9px 12px;background:#12233a;border:1px solid #596e8c;border-radius:8px;color:#d7e6f9;font-weight:700;font-size:13px}
+.arena{position:relative;aspect-ratio:16/8.3;min-height:280px;max-height:610px;background:#081221;overflow:hidden;border:2px solid #b78a47;border-radius:16px;box-shadow:0 25px 90px #0008;isolation:isolate}
+.hud{display:grid;grid-template-columns:minmax(0,1fr) 60px minmax(0,1fr);gap:clamp(8px,2vw,24px);position:absolute;left:0;right:0;top:0;padding:clamp(9px,2vw,20px);z-index:5}.hudcard{min-width:0}.fightername{display:flex;align-items:center;justify-content:space-between;font-weight:900;font-size:clamp(13px,2vw,21px);letter-spacing:.04em;text-shadow:0 2px 6px #000}.fightername small{color:#fff;font-size:clamp(11px,1.6vw,15px)}.hero-label{color:#a9deff}.enemy-label{color:#ffb1b5}.hp{height:clamp(11px,1.8vw,18px);margin:6px 0;background:#172338;border:2px solid #ede3bf;border-radius:4px;overflow:hidden;box-shadow:0 3px 9px #0007}.hp span{display:block;height:100%;width:100%;background:linear-gradient(90deg,#0c84ce,#6ce8ff);transition:width .35s}.enemy .hp span{margin-left:auto;background:linear-gradient(90deg,#ff9a79,#d63049)}.energy{height:7px;background:#142138;border:1px solid #b9d7f5;border-radius:4px;overflow:hidden}.energy span{display:block;height:100%;background:linear-gradient(90deg,#1e92fb,#f1faff);width:0;transition:width .3s}.energylabel{font-size:10px;font-weight:800;text-shadow:0 1px 4px #000;color:#e1f6ff}.versus{display:grid;place-items:center;align-self:start;font:italic 900 clamp(20px,3vw,34px) Georgia;color:#ffe1a0;text-shadow:0 3px 8px #000}
+.sprite{position:absolute;bottom:9%;height:67%;z-index:2;display:block;pointer-events:none;will-change:transform;transform-origin:center bottom}
+.mat{left:13%;width:33%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 7px 7px #0008);animation:idleMat 2.8s ease-in-out infinite}
+.robot{right:14%;width:26%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 7px 7px #0009);animation:idleBot 3.4s ease-in-out infinite}
+@keyframes idleMat{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-2px) scaleY(.991)}}@keyframes idleBot{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+.sprite.mat.attack{animation:matAttack .58s ease both}.sprite.robot.attack{animation:botAttack .58s ease both}.sprite.hit{animation:hit .48s ease both}.sprite.defeat{animation:defeat .85s ease forwards}.sprite.win{animation:win .7s ease both}
+@keyframes matAttack{0%,100%{transform:translateX(0)}35%{transform:translateX(13%) rotate(3deg) scale(1.05)}}@keyframes botAttack{0%,100%{transform:translateX(0)}40%{transform:translateX(-13%) rotate(-4deg)}}@keyframes hit{0%,100%{transform:translateX(0)}20%{filter:brightness(2) drop-shadow(0 0 16px #fff);transform:translateX(5%)}45%{transform:translateX(-4%)}70%{transform:translateX(2%)}}@keyframes defeat{to{transform:rotate(15deg) translateY(25%);opacity:.25}}@keyframes win{50%{transform:translateY(-7%) scale(1.04)}}
+.shadow{position:absolute;width:26%;bottom:8%;height:3.8%;border-radius:50%;background:#0005;filter:blur(5px);z-index:1}.shadow.a{left:16%}.shadow.b{right:13%}
+.blast{display:none;position:absolute;left:40%;top:48%;border-radius:50%;width:8%;aspect-ratio:1;z-index:4;background:radial-gradient(circle,#fff 0%,#d9f7ff 22%,#65d9ff 45%,#0079fa 70%,transparent 75%);box-shadow:0 0 22px #1e9fff,0 0 46px #1699ff}.blast.show{display:block;animation:blast .55s ease-in forwards}.blast.red{left:61%;background:radial-gradient(circle,#fff 0%,#ffc1af 22%,#ff6c5b 45%,#b60833 72%,transparent 75%);box-shadow:0 0 26px #ff4f51;animation:blastRed .55s ease-in forwards}.blast.special{width:17%;top:40%;box-shadow:0 0 60px #6fd9ff,0 0 100px #189bff}.blast:after{content:"";position:absolute;inset:-25%;border:3px solid #b3e9ff;border-radius:50%;opacity:.8}
+@keyframes blast{0%{transform:scale(.35);opacity:0}22%{opacity:1;transform:scale(1)}82%{opacity:1;left:76%;transform:scale(.88)}100%{left:78%;opacity:0;transform:scale(2)}}@keyframes blastRed{0%{transform:scale(.3);opacity:0}20%{opacity:1}82%{opacity:1;left:20%}100%{left:18%;opacity:0;transform:scale(1.5)}}
+.flash{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle,#b1eeff8c,transparent 65%);z-index:3}.flash.show{animation:flash .65s ease-out}@keyframes flash{0%,100%{opacity:0}35%{opacity:1}}
+.combotext{position:absolute;top:24%;left:0;right:0;text-align:center;color:#fff4c6;font-weight:950;font-style:italic;font-size:clamp(23px,5vw,58px);text-shadow:0 0 15px #0b75d7,0 4px 4px #000;z-index:6;opacity:0;pointer-events:none}.combotext.show{animation:pop .85s ease both}@keyframes pop{0%{opacity:0;transform:scale(.7)}23%,70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-8px) scale(.96)}}
+.damage{position:absolute;z-index:6;top:42%;right:10%;font-weight:950;font-size:clamp(22px,4vw,46px);color:#fff0c3;text-shadow:0 2px 7px #000;opacity:0}.damage.left{left:13%;right:auto}.damage.show{animation:pop .95s ease both}.damage[hidden]{display:none}
+.arena-caption{position:absolute;bottom:1.5%;left:0;right:0;text-align:center;color:#fff3d5;text-shadow:0 2px 7px #000;font-size:clamp(10px,1.6vw,14px);letter-spacing:.12em;text-transform:uppercase;font-weight:700;z-index:4}
+.setup,.endcard{position:absolute;z-index:7;inset:0;display:grid;place-items:center;padding:12px;background:#07101d66;backdrop-filter:blur(2px)}.setup[hidden],.endcard[hidden]{display:none}.modal{width:min(100%,445px);max-height:100%;overflow:auto;background:linear-gradient(150deg,#10283cf8,#091627f6);border:1px solid #d9b171;border-radius:15px;padding:clamp(15px,3vw,25px);box-shadow:0 18px 65px #0009;text-align:center}.modal h2{font:700 clamp(23px,4vw,38px) Georgia,serif;color:#f6d58e;margin:0 0 8px}.modal p{color:#c7d6e9;font-size:14px;line-height:1.45;margin:5px 0 14px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:left}.formgrid label{font-size:11px;color:#d9cba8;display:grid;gap:5px;font-weight:750}select{width:100%;min-width:0;border:1px solid #657594;border-radius:7px;background:#182a43;color:#fff;padding:9px 6px;font-size:13px}.timer-row{display:flex;align-items:center;justify-content:center;gap:7px;padding:12px 0;font-size:13px;color:#d7e3f3}.timer-row input{width:16px;height:16px;accent-color:#eac16c}.primary{background:linear-gradient(180deg,#f4d995,#ca9846);color:#10213a;border:1px solid #f0d189;border-radius:8px;padding:12px 18px;font-weight:900;box-shadow:0 5px 14px #0004}.wide{width:100%}
+.controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,.72fr);gap:12px;margin-top:13px}.panel{border:1px solid #405573;background:linear-gradient(145deg,#162a44,#0d192d);border-radius:13px;padding:clamp(13px,2vw,22px);box-shadow:0 12px 24px #0004}.question{display:flex;align-items:center;justify-content:space-between;gap:14px}.question h2{font-size:clamp(22px,4.7vw,45px);line-height:1.1;letter-spacing:.02em;margin:4px 0 10px;color:#f9f4e7;font-variant-numeric:tabular-nums}.eyebrow{font-weight:750;color:#eac885;font-size:11px;letter-spacing:.13em;text-transform:uppercase}.clock{font-variant-numeric:tabular-nums;font-weight:900;color:#f2ce83;min-width:51px;text-align:right}.timerbar{height:6px;border-radius:5px;background:#0b1728;overflow:hidden;margin:2px 0 10px}.timerbar span{height:100%;display:block;width:100%;background:#f1c76e;transition:width .09s linear}.answerform{display:grid;grid-template-columns:1fr auto;gap:8px}.answerform input{min-width:0;width:100%;padding:9px 14px;color:#fff;background:#09172a;border:1px solid #7c9bbf;border-radius:9px;font-weight:900;text-align:center;font-size:26px;font-variant-numeric:tabular-nums}.answerform button{min-width:90px}.keypad{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:9px}.keypad button{min-height:41px;border:1px solid #51678a;border-radius:7px;background:#203651;color:#f0f4fe;font-weight:800;font-size:17px}.keypad button:hover:not(:disabled){background:#2f4d71}.feedback{min-height:2.75em;margin:10px 0 0;line-height:1.4;color:#d3e2f7;font-size:14px}.feedback.good{color:#9de8bc}.feedback.bad{color:#ffc3b9}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:10px 0 15px}.metric{background:#0a182b;border:1px solid #38516d;border-radius:9px;padding:9px;text-align:center}.metric strong{display:block;color:#f5d58e;font-size:25px;font-variant-numeric:tabular-nums}.metric span{color:#b5c9e2;font-size:11px}.specialbtn{width:100%;background:linear-gradient(125deg,#104d95,#1468a9);color:#fff;border:1px solid #71bdf8;border-radius:10px;padding:12px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:9px;min-height:55px}.specialbtn span{font-size:27px;line-height:1}.specialbtn:not(:disabled){box-shadow:0 0 19px #239bff7a;background:linear-gradient(125deg,#1688da,#1565a9)}.info{margin:10px 0 0;color:#b1c2d8;font-size:12px;line-height:1.5}.footer{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 1px;color:#8c9ab1;font-size:11px}.endstats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:15px 0}.endstats strong{display:block;color:#ffd585;font-size:24px}.endstats small{display:block;color:#c1d3e8}
+@media(max-width:740px){.controls{grid-template-columns:1fr}.summary{margin:6px 0 12px}.arena{aspect-ratio:16/10;min-height:330px}.mat{left:8%;width:40%;height:63%}.robot{right:8%;width:32%;height:66%}.hud{grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr);gap:7px}.brand h1{font-size:22px}.topactions .secondary{font-size:12px;padding:8px}.brand p{font-size:10px}.logo{width:36px;height:36px}.wrap{padding:10px}.keypad button{min-height:45px}.footer{font-size:10px}}
+@media(max-width:400px){.arena{min-height:340px}.modal{padding:14px 12px}.modal p{font-size:12px}.hud{padding:9px 7px}.fightername{font-size:12px}.top{gap:4px}.topactions{gap:4px}.topactions .secondary{padding:7px;font-size:11px}.brand{gap:6px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+/* V3 — variation des attaques et défi de protection */
+.mat.alt{object-fit:contain;object-position:center bottom}
+.sprite.mat.punch{animation:punchLunge .58s cubic-bezier(.32,.8,.28,1) both;z-index:3}
+.sprite.mat.kick{animation:kickLunge .68s cubic-bezier(.25,.8,.25,1) both;z-index:3}
+.sprite.mat.wave{animation:wavePose .66s ease both}
+@keyframes punchLunge{0%,100%{transform:translateX(0)}25%,52%{transform:translateX(105%) scale(1.04)}}
+@keyframes kickLunge{0%,100%{transform:translateX(0)}30%,55%{transform:translate(100%,-3%) scale(1.08)}}
+@keyframes wavePose{0%,100%{transform:translateX(0)}28%,65%{transform:translateX(8%) scale(1.05)}}
+.impact{display:none;position:absolute;top:39%;left:68%;width:15%;aspect-ratio:1;z-index:6;pointer-events:none;background:radial-gradient(circle,#fff9ec 0%,#ffe8ad 7%,#b6edff 14%,#4abfff 35%,transparent 68%);clip-path:polygon(50% 0,58% 31%,85% 8%,73% 39%,100% 46%,73% 57%,92% 85%,58% 72%,51% 100%,41% 72%,10% 92%,27% 60%,0 48%,30% 40%,9% 10%,41% 30%);}
+.impact.show{display:block;animation:impactHit .56s .16s ease both}
+@keyframes impactHit{0%{opacity:0;transform:scale(.25) rotate(-12deg)}30%{opacity:1;transform:scale(1.25) rotate(7deg)}100%{opacity:0;transform:scale(1.8) rotate(20deg)}}
+.energywave{position:absolute;left:42%;top:41%;width:35%;height:17%;z-index:4;transform-origin:left center;display:none;pointer-events:none;background:linear-gradient(90deg,transparent,#026ffa 8%,#7adfff 22%,#fff 45%,#83d4ff 75%,#138aff);border-radius:50% 100% 100% 50%;box-shadow:0 0 24px #0c9dff,0 0 45px #258cff;clip-path:polygon(0 44%,32% 29%,61% 20%,83% 0,100% 50%,83% 100%,61% 80%,32% 71%,0 56%)}
+.energywave.show{display:block;animation:waveHit .65s ease both}
+.energywave.special{height:26%;top:35%;box-shadow:0 0 60px #74c8ff}
+@keyframes waveHit{0%{opacity:0;transform:scaleX(.15) scaleY(.6)}18%{opacity:1}55%{transform:scaleX(1.13) scaleY(1)}80%{opacity:1}100%{transform:scaleX(1.25) scaleY(1.25);opacity:0}}
+.shield{position:absolute;z-index:4;bottom:8%;left:17%;width:25%;height:65%;border-radius:50%;opacity:0;pointer-events:none;border:2px solid #c1f1ff;background:radial-gradient(ellipse at center,#489eff10 32%,#5ed9ff31 65%,#94edff74 92%);box-shadow:inset 0 0 26px #20a5ff9c,0 0 22px #3bbfffaf,0 0 48px #187bff70;transform:scale(.8);transition:opacity .2s,transform .2s}
+.shield:before,.shield:after{content:"";position:absolute;inset:9%;border:1px solid #9be7ff9e;border-radius:50%;transform:rotate(-25deg) scaleX(.85)}.shield:after{transform:rotate(25deg) scaleX(.85)}
+.shield.charging{opacity:.65;transform:scale(1);animation:shieldCharge 1.2s ease-in-out infinite}
+.shield.block{opacity:1;transform:scale(1.08);animation:shieldBlock .8s ease both}
+.shield.fail{opacity:.6;animation:shieldFail .5s ease forwards}
+@keyframes shieldCharge{0%,100%{box-shadow:inset 0 0 20px #20a5ffaa,0 0 15px #3bbfff8f}50%{box-shadow:inset 0 0 32px #7be4ffab,0 0 30px #3bbfffaa}}
+@keyframes shieldBlock{0%{transform:scale(.8);filter:brightness(1)}30%{opacity:1;transform:scale(1.12);filter:brightness(2)}100%{opacity:0;transform:scale(1.28)}}
+@keyframes shieldFail{to{opacity:0;transform:scale(1.3);filter:brightness(.5)}}
+.attack-tag{position:absolute;z-index:5;top:19%;left:50%;transform:translateX(-50%);padding:5px 14px;border:1px solid #a5dbfc;border-radius:5px;background:#071e37eb;color:#eafaff;font-weight:900;font-size:clamp(13px,2vw,23px);letter-spacing:.04em;text-shadow:0 2px 4px #000;white-space:nowrap;opacity:0;pointer-events:none}.attack-tag.show{animation:tag 1.15s ease both}.attack-tag.guard{opacity:1;border-color:#8ce4ff;box-shadow:0 0 16px #3b9eff8a;animation:none}.attack-tag.warn{border-color:#ff957e;color:#ffdbd0;background:#351825;animation:none;opacity:1}@keyframes tag{0%{opacity:0;transform:translate(-50%,5px)}12%,82%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+.robot.charging{filter:drop-shadow(0 0 12px #e91e36) brightness(1.1);animation:robotCharge .65s ease-in-out infinite}
+@keyframes robotCharge{0%,100%{transform:translateX(0) scale(1)}50%{transform:translateX(-2%) scale(1.018);filter:drop-shadow(0 0 22px #ff3654)}}
+.defense-panel{padding:10px 12px;background:linear-gradient(120deg,#0c375b,#142c48);border:1px solid #66c8ff;border-radius:8px;margin:0 0 12px;display:flex;align-items:center;justify-content:space-between;gap:12px}.defense-panel[hidden]{display:none}.defense-panel strong{display:block;color:#ceeaff;font-size:15px}.defense-panel small{display:block;color:#add3ec;font-size:11px;margin-top:4px}.pips{display:flex;gap:5px;flex-shrink:0}.pip{width:21px;height:21px;display:grid;place-items:center;border:1px solid #5b91b7;border-radius:5px;background:#152947;color:#a2c9e8;font-size:13px;font-weight:900}.pip.done{color:#fff;background:#219ee0;border-color:#c8edff;box-shadow:0 0 8px #48caff}
+.controls.defending .panel:first-child{border-color:#64ccff;box-shadow:0 0 18px #239dff42}.controls.defending .timerbar span{background:linear-gradient(90deg,#12a7fe,#d7f5ff)}.controls.defending .clock{color:#b4ecff}
+.metric{min-width:0}
+@media(max-width:740px){.shield{left:10.5%;width:35%;height:61%;bottom:9%}.sprite.mat.punch{animation-name:punchMobile}.sprite.mat.kick{animation-name:kickMobile}@keyframes punchMobile{0%,100%{transform:translateX(0)}30%,52%{transform:translateX(95%) scale(1.03)}}@keyframes kickMobile{0%,100%{transform:translateX(0)}30%,52%{transform:translate(89%,-2%) scale(1.04)}}.attack-tag{top:23%}}
+
+.summary{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.metric{padding:8px 3px}.metric strong{font-size:22px}.metric span{font-size:10px}.sprite.mat.alt{width:36%}
+@media(max-width:740px){.sprite.mat.alt{width:45%;left:5%}.metric strong{font-size:21px}.metric span{font-size:10px}}
+@media(max-width:400px){.summary{gap:4px}.metric{padding:7px 2px}}
+/* MATHEMA V4 — FX plus amples, défis incrustés dans le combat */
+.arena{--charge:0%;--powerglow:#26aaff;transform:translateZ(0)}
+.enemy .hp span{transition:width .6s ease}.energy span{transition:width .45s ease}
+.hud{pointer-events:none}.arena .sprite{transition:filter .3s;z-index:3}
+.aura{position:absolute;z-index:2;left:29.5%;bottom:7.5%;height:67%;aspect-ratio:.75;transform:translateX(-50%);pointer-events:none;opacity:0;filter:blur(1px);background:radial-gradient(ellipse at center,#73ddff25 0%,#1e96fd14 35%,#138dff00 68%);border-radius:50%;transition:opacity .35s,filter .3s}
+.aura:before,.aura:after{content:"";position:absolute;inset:8% -15%;border:2px solid #63d5ff;border-radius:50%;opacity:0;box-shadow:0 0 16px #4fbaff,inset 0 0 12px #51cef2;transform:rotate(-28deg) scaleY(.48)}
+.aura:after{transform:rotate(28deg) scaleY(.37)}
+.arena[data-power="1"] .aura{opacity:.2}.arena[data-power="3"] .aura{opacity:.4}.arena[data-power="3"] .mat{filter:drop-shadow(0 0 4px #2d8cff)}
+.arena[data-power="5"] .mat{filter:drop-shadow(0 0 10px #43baff)}
+.arena[data-power="5"] .aura,.arena[data-power="7"] .aura,.arena[data-power="10"] .aura{opacity:1;background:radial-gradient(ellipse at center,#35c8ff70 0%,#1e8cff42 45%,#138dff00 70%);filter:blur(0)}
+.arena[data-power="7"] .aura:before,.arena[data-power="7"] .aura:after,.arena[data-power="10"] .aura:before,.arena[data-power="10"] .aura:after{opacity:1;animation:auraSpin 2.3s linear infinite}
+.arena[data-power="7"] .mat,.arena[data-power="10"] .mat{filter:drop-shadow(0 0 15px #53c7ff) brightness(1.08)}
+@keyframes auraSpin{0%{transform:rotate(-35deg) scaleY(.4)}50%{transform:rotate(35deg) scaleY(.5)}100%{transform:rotate(-35deg) scaleY(.4)}}
+.energyhand{position:absolute;z-index:4;left:39%;top:51%;width:7%;aspect-ratio:1;pointer-events:none;opacity:0;background:radial-gradient(circle,#fff 2%,#c7f4ff 12%,#35baff 26%,#168fff55 50%,transparent 70%);border-radius:50%;filter:drop-shadow(0 0 13px #23b5ff)}
+.arena[data-power="1"] .energyhand,.arena[data-power="3"] .energyhand,.arena[data-power="5"] .energyhand,.arena[data-power="7"] .energyhand{opacity:.85;animation:energyPulse .95s ease-in-out infinite alternate}
+@keyframes energyPulse{to{transform:scale(1.16);filter:drop-shadow(0 0 22px #76e5ff)}}
+/* Le bouclier enveloppe le personnage, avec un volume circulaire visible */
+.shield{left:29%;bottom:5.5%;width:40%;height:auto;aspect-ratio:1;border:3px solid #c5f6ff;transform:translateX(-50%) scale(.76);opacity:0;background:radial-gradient(circle at 30% 24%,#eaffff70 0%,#a4eaff42 10%,#32b9ff12 25%,#258aff08 55%,#328bff45 75%,#84eaff99 91%,#e7ffffd1 98%);box-shadow:inset 0 0 30px #1ab9ff,0 0 12px #c6f8ff,0 0 40px #14aaff,0 0 80px #147bff6e;transition:opacity .3s,transform .3s;z-index:4;overflow:visible}
+.shield:before,.shield:after{inset:8% -5%;border:2px solid #83e2ff;border-radius:50%;transform:rotate(-15deg) scaleY(.3);box-shadow:0 0 10px #3dc9ff}.shield:after{transform:rotate(18deg) scaleY(.65)}
+.shield.charging{opacity:calc(.4 + var(--shield-progress,0) * .5);transform:translateX(-50%) scale(calc(.78 + var(--shield-progress,0)*.18));animation:shieldV4 1.3s ease-in-out infinite}
+.shield.block{opacity:1;transform:translateX(-50%) scale(1.05);animation:shieldExplode 1.13s ease both}
+.shield.fail{opacity:.3;animation:shieldV4Fail .65s ease forwards}
+@keyframes shieldV4{0%,100%{filter:brightness(.94)}50%{filter:brightness(1.3)}}
+@keyframes shieldExplode{0%{opacity:.7;transform:translateX(-50%) scale(.84)}25%,60%{opacity:1;filter:brightness(1.85);transform:translateX(-50%) scale(1.04)}100%{opacity:0;transform:translateX(-50%) scale(1.22);filter:brightness(1)}}
+@keyframes shieldV4Fail{to{opacity:0;transform:translateX(-50%) scale(1.18)}}
+.infinity-effect{position:absolute;z-index:2;pointer-events:none;left:50%;top:15%;width:58%;text-align:center;font-family:Arial,sans-serif;font-weight:900;font-size:clamp(130px,26vw,370px);line-height:1;color:transparent;-webkit-text-stroke:3px #bff9ff;text-shadow:0 0 15px #41d3ff,0 0 35px #158bff,0 0 72px #75dcff;opacity:0;transform:translateX(-50%) scale(.4);filter:brightness(1.35)}
+.infinity-effect.show{animation:infinityBloom 1.65s ease both}
+@keyframes infinityBloom{0%{opacity:0;transform:translateX(-50%) scale(.3)}22%,62%{opacity:1;transform:translateX(-50%) scale(1.1)}100%{opacity:0;transform:translateX(-50%) scale(1.35)}}
+.fx-rings{position:absolute;z-index:5;left:70%;top:41%;width:25%;height:40%;transform:translate(-50%,-50%);pointer-events:none;opacity:0}
+.fx-rings.show{animation:fxBurst .9s ease-out both}
+.fx-rings i{position:absolute;inset:9%;border:3px solid #a4eeff;border-radius:50%;box-shadow:0 0 20px #359eff,inset 0 0 8px #1ea0ff}
+.fx-rings i:nth-child(2){inset:-7%;border-width:2px}.fx-rings i:nth-child(3){inset:-23%;border-width:2px;opacity:.7}
+.fx-rings.guard{left:32%;top:53%;width:34%}.fx-rings.final{left:45%;top:47%;width:35%}
+@keyframes fxBurst{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}17%{opacity:1;transform:translate(-50%,-50%) scale(.65)}65%{opacity:.8}100%{opacity:0;transform:translate(-50%,-50%) scale(1.45)}}
+.wave.show{animation:waveHit .85s ease both}
+.particles{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden}.particles i{display:block;position:absolute;left:var(--x);top:var(--y);width:var(--r);height:var(--r);border-radius:50%;background:#bff9ff;box-shadow:0 0 6px #36d4ff;opacity:0;animation:particles .85s var(--delay) ease-out both}
+@keyframes particles{0%{opacity:0;transform:translate(0,0) scale(.4)}17%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.15)}}
+.arena.shake{animation:screenShake .45s ease-out}
+@keyframes screenShake{0%,100%{transform:translateX(0)}15%,45%{transform:translateX(-3px)}30%,60%{transform:translateX(3px)}}
+.arena.superShake{animation:superShake .65s ease-out}@keyframes superShake{0%,100%{transform:translate(0,0)}12%,45%{transform:translate(-5px,2px)}25%,60%{transform:translate(5px,-2px)}}
+.floatingcalc{position:absolute;z-index:7;left:51%;top:46%;transform:translate(-50%,-100%);min-width:110px;max-width:85%;white-space:nowrap;display:flex;align-items:center;justify-content:center;font-size:clamp(19px,3.5vw,38px);font-weight:950;color:#f3fbff;letter-spacing:.02em;padding:8px 15px;background:linear-gradient(150deg,#0f3960f5,#08172ef3);border:2px solid #9ae4ff;border-radius:12px;text-shadow:0 0 14px #53c8ff;box-shadow:0 0 15px #25a8ff9e,0 6px 12px #06111bac;pointer-events:none;text-align:center}
+.floatingcalc:after{content:"";position:absolute;bottom:-10px;left:50%;width:15px;height:15px;background:#0c2541;transform:translateX(-50%) rotate(45deg);border-right:2px solid #9ae4ff;border-bottom:2px solid #9ae4ff}
+.floatingcalc[hidden]{display:none}.floatingcalc.guard{left:32%;top:31%}.floatingcalc.punch{left:50%;top:47%}.floatingcalc.kick{left:50%;top:45%}.floatingcalc.back{left:79%;top:45%}.floatingcalc.normal{left:51%;top:38%}
+.robotcharge{position:absolute;right:10%;top:26%;z-index:7;width:clamp(120px,24%,235px);background:#2b1020e8;border:1px solid #ff897e;border-radius:9px;padding:8px 10px;color:#ffe6dc;text-align:center;box-shadow:0 0 16px #f543435e}
+.robotcharge[hidden]{display:none}.robotcharge strong{font-size:clamp(17px,3vw,28px);font-weight:950}.robotcharge small{display:block;font-size:10px;letter-spacing:.07em;font-weight:800;text-transform:uppercase}.robotcharge .chargebar{height:7px;background:#130a11;border-radius:5px;margin-top:5px;overflow:hidden}.robotcharge .chargebar span{display:block;height:100%;width:0;background:linear-gradient(90deg,#f18a3e,#fd394c);transition:width .09s linear}
+.arena[data-cinematic="1"] .mat{left:12%;width:34%;height:67%;transition:none}.arena[data-cinematic="1"] .robot{right:8%;width:38%;height:68%;transition:none}.arena[data-cinematic="1"] .energyhand{display:none}
+.arena[data-cinematic="1"] .shadow.a{left:16%}.arena[data-cinematic="1"] .shadow.b{right:15%}
+.arena[data-cinematic="1"] .robot.posePunch{animation:botPosePunch .7s ease-out both;transform-origin:center bottom}
+@keyframes botPosePunch{from{transform:translateX(12%)}to{transform:translateX(-14%)}}
+.arena[data-cinematic="1"] .mat.poseBlock{animation:blockStep .65s ease-out both}.arena[data-cinematic="1"] .robot.poseBlocked{animation:robotBlocked .55s ease both}
+@keyframes blockStep{0%{transform:translateX(0)}40%,100%{transform:translateX(10%)}}
+@keyframes robotBlocked{0%{transform:translateX(-14%)}35%{transform:translateX(0)}100%{transform:translateX(-3%)}}
+.arena[data-cinematic="1"] .robot.poseKick{animation:robotKick .65s ease-out both}
+@keyframes robotKick{from{transform:translateX(0) scale(.97)}to{transform:translateX(-12%)}}
+.arena[data-cinematic="1"] .mat.poseJump{animation:cinemaJump 1.13s cubic-bezier(.26,.79,.51,1) both;z-index:5}
+@keyframes cinemaJump{0%{transform:translate(0,0) rotate(0)}40%{transform:translate(77%,-56%) rotate(4deg)}63%{transform:translate(112%,-46%) rotate(-5deg)}100%{transform:translate(141%,0) rotate(0)}}
+.arena[data-cinematic="1"] .mat.poseRear{left:59%;width:33%;height:67%;transform:none;animation:rearSet .28s ease both}
+.arena[data-cinematic="1"] .robot.poseRear{right:43%;width:28%;height:67%;transform:none;animation:rearSet .35s ease both}
+@keyframes rearSet{from{opacity:.7;transform:translateX(4%)}to{opacity:1;transform:translateX(0)}}
+.arena[data-cinematic="1"] .mat.poseFinisher{left:57%;width:35%;animation:finisher 1.2s ease both;transform-origin:center bottom}
+@keyframes finisher{0%{transform:scaleX(-1)}26%,55%{transform:translateX(-39%) scaleX(-1) scale(1.15)}100%{transform:translateX(-5%) scaleX(-1)}}
+.arena[data-cinematic="1"] .robot.finisherHit{right:43%;width:28%;animation:finisherHit 1.2s ease both}
+@keyframes finisherHit{0%{transform:translateX(0)}28%{filter:brightness(1.85);transform:translateX(-5%)}70%{transform:translate(-40%,-9%) rotate(-9deg)}100%{transform:translate(-42%,0) rotate(-5deg)}}
+.arena.rear .aura{left:75%}.arena.rear .shadow.a{left:65%}.arena.rear .shadow.b{right:45%}
+.challenge-seq{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:9px 0 12px}.challenge-seq[hidden]{display:none}
+.challenge-cell{padding:10px 4px;min-width:0;text-align:center;background:#0b172b;border:1px solid #4a6689;color:#b5c7dc;border-radius:8px;line-height:1.15}.challenge-cell b{display:block;font-size:clamp(11px,2vw,17px);font-variant-numeric:tabular-nums;margin-top:6px;overflow-wrap:anywhere}.challenge-cell small{display:block;font-size:10px;color:#97afcf}.challenge-cell.active{background:#153f64;border:2px solid #7bdbff;color:#fff;box-shadow:0 0 10px #29baff4e}.challenge-cell.success{background:#114742;border-color:#68d6b4;color:#cbffe5}.challenge-cell.success small{color:#9ef0d3}.challenge-cell.pending{opacity:.8}
+.controls.combating .panel:first-child{border-color:#eec572;box-shadow:0 0 20px #f8bc4a37}
+.controls.combating .timerbar span{background:linear-gradient(90deg,#ffa93a,#fbecc3)}
+.powerstatus{width:100%;background:linear-gradient(125deg,#0b416f,#125a84);color:#e2f7ff;border:1px solid #69b1e5;border-radius:10px;padding:12px;font-weight:900;display:flex;align-items:center;gap:11px;min-height:55px}.powerstatus span{font-size:32px;line-height:1}.powerstatus strong{display:block}.powerstatus small{display:block;color:#aee1f7;font-size:11px;font-weight:550;margin-top:3px}.powerstatus.charged{background:#0c6a9f;box-shadow:0 0 24px #379fffa8}
+@media(max-width:740px){.aura{left:28%;height:62%}.shield{left:28%;width:57%;bottom:7.5%}.floatingcalc{font-size:clamp(15px,4vw,23px);min-width:90px;padding:6px 9px}.floatingcalc.normal{top:39%}.floatingcalc.punch,.floatingcalc.kick{top:46%;left:52%}.floatingcalc.back{left:78%;top:46%}.robotcharge{right:3%;top:22%;width:30%;padding:6px}.arena[data-cinematic="1"] .mat{left:5%;width:43%;height:63%}.arena[data-cinematic="1"] .robot{right:3%;width:46%;height:65%}.arena[data-cinematic="1"] .mat.poseRear{left:53%;width:42%;height:63%}.arena[data-cinematic="1"] .mat.poseFinisher{left:52%;width:45%}.arena[data-cinematic="1"] .robot.poseRear,.arena[data-cinematic="1"] .robot.finisherHit{right:43%;width:37%}.arena.rear .aura{left:74%}.arena .infinity-effect{font-size:clamp(115px,35vw,220px);width:82%;top:24%}.arena[data-cinematic="1"] .mat.poseJump{animation-name:cinemaJumpMobile}@keyframes cinemaJumpMobile{0%{transform:translate(0,0)}42%{transform:translate(63%,-49%)}65%{transform:translate(97%,-38%)}100%{transform:translate(115%,0)}}}
+@media(max-width:400px){.challenge-cell b{font-size:11px}.challenge-cell small{font-size:9px}}
+/* Code couleur : les opérations d'attaque sont bleues, les parades rouges. */
+.floatingcalc{color:#99e5ff}
+.floatingcalc.defense{color:#ff9f99;background:linear-gradient(150deg,#501c28f8,#280e1bf5);border-color:#ff8c84;text-shadow:0 0 12px #ff433b;box-shadow:0 0 18px #fc484d99,0 6px 12px #100609ae}
+.floatingcalc.defense:after{background:#391424;border-color:#ff8c84}
+.challenge-seq{position:absolute;z-index:7;bottom:1%;left:50%;transform:translateX(-50%);width:min(76%,540px);margin:0;pointer-events:none}
+.arena.challenge .arena-caption{display:none}
+.challenge-cell{padding:5px 4px;background:#10253de8}
+.challenge-cell.red{background:#3b1721ee;border-color:#a44950;color:#ffb4ae}
+.challenge-cell.red small{color:#ffb4ae}
+.challenge-cell.red.active{background:#641d2cee;border-color:#ff9287;color:#fff0ed;box-shadow:0 0 12px #ee4b4d8f}
+.challenge-cell.attack{color:#a5e8ff;border-color:#4597be}.challenge-cell.attack.active{color:#e9fcff;border-color:#9de5ff}
+.challenge-cell.success{opacity:.85}.challenge-cell.success b:after{content:" ✓"}
+.controls.defending .timerbar span{background:linear-gradient(90deg,#ff494d,#ff9d83)}
+.controls.combating .timerbar span{background:linear-gradient(90deg,#278ceb,#9ae7ff)}
+.controls.defending .panel:first-child{border-color:#f18481}
+@media(max-width:740px){.challenge-seq{width:94%;gap:4px}.challenge-cell{padding:4px 2px}.floatingcalc.guard{top:39%;left:45%}.floatingcalc.back{left:75%}}
+
+/* V5 — caméra de combat, arène originale et effets indépendants du HUD */
+.arena{border:2px solid #c7a260;background:#0a192a;overflow:hidden;isolation:isolate}
+.fight-world{position:absolute;inset:0;isolation:isolate;z-index:1;overflow:visible;transform-origin:50% 60%;will-change:transform;background-position:center;background-size:cover}
+.fight-world:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at 50% 55%,transparent 25%,#010a18c4 110%);opacity:.8}
+.arcade-fx{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none;z-index:5;mix-blend-mode:screen}
+.fight-light{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 51% 48%,#003b60c2 0%,#061026ef 75%);transition:opacity .38s}
+.arena[data-power="5"] .fight-light{opacity:.18}.arena[data-power="7"] .fight-light{opacity:.42}.arena[data-power="10"] .fight-light{opacity:.88}
+.arena[data-cinematic="1"] .fight-light{opacity:.35}.arena.finishing .fight-light{opacity:.93}
+.arena .sprite{height:73%;bottom:7.5%;filter:drop-shadow(0 8px 4px #000b)}
+.arena .mat{left:10%;width:38%}.arena .robot{right:12%;width:32%}
+.arena .sprite.mat.alt{width:42%;left:7%}
+.arena[data-cinematic="1"] .mat{height:73%;width:40%;left:8%}
+.arena[data-cinematic="1"] .robot{height:73%;width:42%;right:5%}
+.arena[data-cinematic="1"] .mat.poseRear{height:73%;width:39%;left:58%}
+.arena[data-cinematic="1"] .mat.poseFinisher{height:76%;width:41%;left:55%}
+.arena[data-cinematic="1"] .robot.poseRear,.arena[data-cinematic="1"] .robot.finisherHit{height:73%;width:31%;right:43%}
+.arena[data-cinematic="1"] .robot.posePunch{animation:arcadeFist .48s cubic-bezier(.18,.9,.3,1) both}
+@keyframes arcadeFist{0%{transform:translateX(12%) scale(.97)}62%{transform:translateX(-17%) scale(1.07)}100%{transform:translateX(-15%)}}
+.arena[data-cinematic="1"] .robot.poseKick{animation:arcadeHighKick .52s cubic-bezier(.17,.78,.28,1) both}
+@keyframes arcadeHighKick{0%{transform:translateX(9%) scale(.95)}70%{transform:translateX(-16%) rotate(-2deg) scale(1.03)}100%{transform:translateX(-13%)}}
+.arena .sprite.mat.punch{animation:arcadePunch .88s both}
+@keyframes arcadePunch{0%{transform:translateX(-2%) scale(.97)}15%{transform:translateX(-9%) scale(.97)}32%,45%{transform:translateX(70%) scale(1.09)}52%{transform:translateX(66%) scale(1.06)}100%{transform:translateX(0) scale(1)}}
+.arena .sprite.mat.kick{animation:arcadeKick .98s both}
+@keyframes arcadeKick{0%{transform:translate(-4%,1%) rotate(-3deg)}22%{transform:translate(-8%,-7%) rotate(-6deg)}43%,54%{transform:translate(67%,-15%) rotate(5deg) scale(1.11)}100%{transform:translate(0,0)}}
+.arena .sprite.mat.wave{animation:arcadeWave 1s both}
+@keyframes arcadeWave{0%{transform:translateX(0) scale(.98)}20%{transform:translateX(-5%) scale(.97)}43%,60%{transform:translateX(7%) scale(1.06)}100%{transform:translateX(0) scale(1)}}
+.arena .sprite.robot.hit{animation:arcadeHit .75s .28s both}
+@keyframes arcadeHit{0%{transform:translateX(0)}12%{transform:translateX(3%) scale(1.03);filter:brightness(1.75) drop-shadow(0 0 16px #65c7ff)}33%{transform:translate(25%,-6%) rotate(9deg);filter:brightness(1.15)}66%{transform:translate(17%,0) rotate(3deg)}100%{transform:translate(0,0)}}
+.arena .sprite.mat.hit{animation:arcadePlayerHit .95s .27s both}
+@keyframes arcadePlayerHit{15%{filter:brightness(1.75)}35%{transform:translate(-18%,-4%) rotate(-9deg)}75%{transform:translate(-6%,0)}}
+.arena[data-cinematic="1"] .mat.poseJump{animation:arcadeVault 1.45s cubic-bezier(.3,.78,.26,1) both;z-index:6}
+@keyframes arcadeVault{0%{transform:translate(0,0) scale(.95)}18%{transform:translate(19%,-21%) rotate(7deg)}47%{transform:translate(74%,-67%) rotate(7deg) scale(1.08)}70%{transform:translate(113%,-48%) rotate(-9deg)}100%{transform:translate(133%,0) rotate(0)}}
+.arena[data-cinematic="1"] .mat.poseFinisher{animation:arcadeFinisher 2.15s both;z-index:4}
+@keyframes arcadeFinisher{0%,20%{transform:translateX(4%) scaleX(-1) scale(.97)}36%,47%{transform:translateX(-40%) scaleX(-1) scale(1.2)}60%{transform:translateX(-34%) scaleX(-1) scale(1.13)}100%{transform:translateX(0) scaleX(-1)}}
+.arena[data-cinematic="1"] .robot.finisherHit{animation:arcadeKO 1.47s .55s both}
+@keyframes arcadeKO{0%{transform:translate(0,0)}12%{filter:brightness(1.9);transform:translate(-5%,-2%) rotate(-4deg)}47%{transform:translate(-75%,-28%) rotate(-30deg)}75%{transform:translate(-90%,1%) rotate(-55deg)}100%{transform:translate(-96%,3%) rotate(-75deg);opacity:.55}}
+.arena .mat[data-ghost]{opacity:0}
+.ghost{position:absolute;pointer-events:none;object-fit:contain;object-position:center bottom;z-index:2;filter:brightness(1.45) saturate(2) drop-shadow(0 0 15px #27c8ff);opacity:.28;animation:ghostFade .45s ease-out forwards}
+@keyframes ghostFade{to{opacity:0;filter:brightness(1.3) blur(2px)}}
+.arena .flash,.arena .fx-rings,.arena .particles,.arena .blast,.arena .impact,.arena .energywave{visibility:hidden}
+.arena .shield{opacity:0!important}
+.arena .infinity-effect{visibility:hidden}
+.arena .damage.show{animation:arcadeDamage 1.1s .29s both;font-style:italic;color:#fef5e1;filter:drop-shadow(0 2px 2px #020817);-webkit-text-stroke:1px #111;text-shadow:0 0 16px #5ce4ff}
+.arena.finishing .damage.show{animation-delay:.62s}
+@keyframes arcadeDamage{0%{opacity:0;transform:scale(.6) translateY(15px)}17%{opacity:1;transform:scale(1.25)}40%,65%{opacity:1;transform:scale(1) translateY(-5px)}100%{opacity:0;transform:translateY(-45px) scale(.75)}}
+.hud{z-index:8;padding:15px 20px}.fightername{font-style:italic;font-weight:1000;letter-spacing:.035em}.hp{height:17px;transform:skewX(-12deg);border-radius:0;border:2px solid #dbe4f0;background:#071322;box-shadow:0 4px 12px #000}.hp>span{background:linear-gradient(180deg,#e3ffff 0%,#61ddff 18%,#219cfe 50%,#0863be 100%)}.enemy .hp>span{background:linear-gradient(180deg,#fff2db 0%,#ffb38b 18%,#fa5053 50%,#bd1834 100%)}.energy{transform:skewX(-12deg);border-radius:0;height:10px;border:1px solid #a2d4f3}
+.floatingcalc{z-index:9;background:linear-gradient(115deg,#0a2138f5,#10345bf5);border-radius:6px;letter-spacing:.015em;box-shadow:0 0 20px #0098ffb0,0 6px 8px #0009}
+.floatingcalc.defense{box-shadow:0 0 20px #ff413cb3,0 6px 8px #0009}.robotcharge,.challenge-seq{z-index:9}.setup,.endcard{z-index:12}
+.attack-tag{z-index:9;border:0;border-radius:0;background:linear-gradient(90deg,transparent,#07192bee 16%,#08192bee 84%,transparent);font-weight:1000;font-style:italic;padding:7px 27px;letter-spacing:.045em;font-size:clamp(13px,2.3vw,27px);text-shadow:0 2px 4px #000,0 0 16px #67dcff}
+.attack-tag.warn{background:linear-gradient(90deg,transparent,#641529eb 20%,#641529eb 80%,transparent);text-shadow:0 2px 4px #000,0 0 12px #ff5145}
+.combotext{z-index:9;top:26%;text-shadow:0 3px 2px #000,0 0 18px #0cf;-webkit-text-stroke:1px #0b1c42;letter-spacing:-.04em}
+.arcade-impact-title{position:absolute;z-index:10;inset:0;display:grid;place-items:center;pointer-events:none;opacity:0;transform:scale(.75);font-family:Impact,"Arial Black",system-ui,sans-serif;font-style:italic;text-align:center;color:#e5fbff;text-shadow:0 3px 0 #12396b,0 0 16px #10adff,0 0 50px #0077ff;font-size:clamp(34px,7.5vw,95px);line-height:.98;letter-spacing:-.055em;-webkit-text-stroke:1px #b1edff}
+.arcade-impact-title small{display:block;letter-spacing:.25em;font-size:.22em;font-style:normal;margin-top:.65em;color:#f3e2b3;-webkit-text-stroke:0}
+.arcade-impact-title.big{animation:bigTitle 2.15s both}
+@keyframes bigTitle{0%{opacity:0;transform:scale(.68)}17%{opacity:1;transform:scale(1.07)}30%,44%{opacity:1;transform:scale(1)}66%,100%{opacity:0;transform:scale(1.12)}}
+.arena .challenge-cell{background:#071725ed;border-radius:3px;border-bottom-width:3px}
+.arena .challenge-cell.red{background:#3a1520ee}.arena .challenge-cell.red.active{background:#711e2bef}
+@media(max-width:740px){.hud{padding:10px 8px}.hp{height:13px}.arena .sprite{height:68%;bottom:8%}.arena .mat{left:3%;width:45%}.arena .robot{right:3%;width:43%}.arena .sprite.mat.alt{left:2%;width:47%}.arena[data-cinematic="1"] .mat{height:67%;left:1%;width:46%}.arena[data-cinematic="1"] .robot{height:67%;right:1%;width:48%}.arena[data-cinematic="1"] .mat.poseRear{left:53%;width:45%}.arena[data-cinematic="1"] .mat.poseFinisher{left:50%;width:47%}.arena[data-cinematic="1"] .robot.poseRear,.arena[data-cinematic="1"] .robot.finisherHit{right:44%;width:39%}.arena .sprite.mat.punch{animation-name:arcadePunchMobile}.arena .sprite.mat.kick{animation-name:arcadeKickMobile}@keyframes arcadePunchMobile{0%{transform:translateX(0)}15%{transform:translateX(-5%)}32%,45%{transform:translateX(81%) scale(1.06)}100%{transform:translateX(0)}}@keyframes arcadeKickMobile{0%{transform:translateX(0)}20%{transform:translate(-3%,-6%)}43%,54%{transform:translate(80%,-12%) scale(1.08)}100%{transform:translateX(0)}}}
+@media(prefers-reduced-motion:reduce){.fight-world{will-change:auto}.arcade-impact-title.big{animation-duration:1s!important}.ghost{display:none}}
+/* La caméra agit sur le décor et les sprites, jamais sur les calculs. */
+.arena.shake,.arena.superShake{animation:none}
+.arena .challenge-seq{bottom:1.3%}
+.arena .attack-tag.guard{background:linear-gradient(90deg,transparent,#0f3c5fe8 20%,#0f3c5fe8 80%,transparent);box-shadow:none}
+.arena .floatingcalc.back{left:77%}
+.arena .combotext.show{animation-delay:.32s}
+.arena.finishing .combotext.show{animation-delay:1.11s}
+
+.fight-world{background:linear-gradient(180deg,#040a1495 0%,transparent 22%,transparent 55%,#0b101c22 80%,#060d1ac0 100%),url('assets/arena.webp') center/cover;}
+/* One coordinate system for every animation cel. The apparent size of a crouch no longer jumps. */
+.fight-world{container-type:size}
+.arena .sprite,.arena .sprite.mat.alt,.arena[data-cinematic="1"] .mat,.arena[data-cinematic="1"] .robot{width:90cqh;height:75cqh;max-width:none;bottom:7.5%;object-fit:contain;object-position:center bottom}
+.arena .mat,.arena .sprite.mat.alt,.arena[data-cinematic="1"] .mat{left:calc(29cqw - 45cqh)}
+.arena .robot,.arena[data-cinematic="1"] .robot{right:calc(28cqw - 45cqh)}
+.arena[data-cinematic="1"] .mat.poseRear,.arena[data-cinematic="1"] .mat.poseFinisher{left:calc(75cqw - 45cqh);width:90cqh;height:75cqh}
+.arena[data-cinematic="1"] .robot.poseRear,.arena[data-cinematic="1"] .robot.finisherHit{right:calc(53cqw - 45cqh);width:90cqh;height:75cqh}
+.arena[data-cinematic="1"] .robot.posePunch{animation:celRobotFist .46s cubic-bezier(.18,.9,.3,1) both}
+@keyframes celRobotFist{0%{transform:translateX(2cqw)}62%{transform:translateX(-7cqw)}100%{transform:translateX(-7cqw)}}
+.arena[data-cinematic="1"] .robot.poseKick{animation:celRobotKick .5s ease-out both}
+@keyframes celRobotKick{0%{transform:translateX(1cqw)}70%,100%{transform:translateX(-6cqw)}}
+.arena .sprite.mat.punch{animation:celPunch .94s both}
+@keyframes celPunch{0%{transform:translateX(0)}15%{transform:translateX(-2cqw)}31%,45%{transform:translateX(27cqw) scale(1.04)}58%{transform:translateX(22cqw)}78%,100%{transform:translateX(0)}}
+.arena .sprite.mat.kick{animation:celKick 1.02s both}
+@keyframes celKick{0%{transform:translate(0,0)}18%{transform:translate(-2cqw,-1cqh)}39%,54%{transform:translate(24cqw,-2cqh) scale(1.04)}69%{transform:translate(16cqw,0)}88%,100%{transform:translate(0,0)}}
+.arena .sprite.mat.wave{animation:celWave 1s both}
+@keyframes celWave{0%{transform:translateX(0)}23%{transform:translateX(-2cqw)}41%,64%{transform:translateX(3cqw)}100%{transform:translateX(0)}}
+.arena .sprite.robot.hit{animation-delay:var(--hit-delay,300ms);animation-name:celHit}
+@keyframes celHit{0%{transform:translateX(0)}14%{transform:translateX(1cqw);filter:brightness(1.75) drop-shadow(0 0 14px #65c7ff)}35%{transform:translate(6cqw,-3cqh) rotate(5deg)}72%{transform:translate(3cqw,0)}100%{transform:translate(0,0)}}
+.arena .sprite.robot.attack{animation:celCounter 1.15s both}
+@keyframes celCounter{0%{transform:translateX(0)}13%{transform:translateX(2cqw)}30%,53%{transform:translateX(-27cqw)}70%{transform:translateX(-14cqw)}100%{transform:translateX(0)}}
+.arena[data-cinematic="1"] .mat.poseJump{animation:celVault 1.5s cubic-bezier(.3,.75,.32,1) both;z-index:6}
+@keyframes celVault{0%{transform:translate(0,0)}12%{transform:translate(1cqw,0)}30%{transform:translate(11cqw,-30cqh)}48%{transform:translate(23cqw,-46cqh) rotate(4deg)}70%{transform:translate(37cqw,-27cqh)}87%,100%{transform:translate(46cqw,0)}}
+.arena[data-cinematic="1"] .mat.poseFinisher{animation:celFinish 2.15s both}
+@keyframes celFinish{0%,22%{transform:translateX(2cqw) scaleX(-1)}30%,49%{transform:translateX(-19cqw) scaleX(-1) scale(1.06)}64%{transform:translateX(-12cqw) scaleX(-1)}100%{transform:translateX(0) scaleX(-1)}}
+.arena[data-cinematic="1"] .robot.finisherHit{animation:celKO 1.47s .65s both}
+@keyframes celKO{0%{transform:translate(0,0)}15%{transform:translate(-2cqw,-1cqh);filter:brightness(1.9)}48%{transform:translate(-16cqw,-21cqh) rotate(-15deg)}76%{transform:translate(-26cqw,-1cqh) rotate(-30deg)}100%{transform:translate(-29cqw,1cqh) rotate(-44deg);opacity:.6}}
+.arena .damage.show{animation-delay:var(--hit-delay,300ms)}.arena.finishing .damage.show{animation-delay:.65s}
+@media(max-width:740px){
+ .arena .sprite,.arena .sprite.mat.alt,.arena[data-cinematic="1"] .mat,.arena[data-cinematic="1"] .robot{width:85.2cqh;height:71cqh;bottom:8%}
+ .arena .mat,.arena .sprite.mat.alt,.arena[data-cinematic="1"] .mat{left:calc(27cqw - 42.6cqh)}
+ .arena .robot,.arena[data-cinematic="1"] .robot{right:calc(27cqw - 42.6cqh)}
+ .arena[data-cinematic="1"] .mat.poseRear,.arena[data-cinematic="1"] .mat.poseFinisher{left:calc(73cqw - 42.6cqh);width:85.2cqh;height:71cqh}
+ .arena[data-cinematic="1"] .robot.poseRear,.arena[data-cinematic="1"] .robot.finisherHit{right:calc(53cqw - 42.6cqh);width:85.2cqh;height:71cqh}
+ .arena .sprite.mat.punch{animation-name:celPunch}.arena .sprite.mat.kick{animation-name:celKick}
+}
+
+.voice-panel{margin:12px 0 9px;display:grid;gap:8px;padding:10px;border:1px solid #355b7d;border-radius:9px;background:linear-gradient(125deg,#0a223c,#101c32)}
+.voice-mic{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:1px solid #56c8ff;color:#d9f5ff;background:linear-gradient(120deg,#123c64,#1c5485);border-radius:7px;min-height:42px;font-weight:850;transition:background .2s,border-color .2s;box-shadow:inset 0 0 10px #00a5ed26}
+.voice-mic.listening{background:linear-gradient(120deg,#52212c,#77313e);border-color:#ff9b98;color:#fff0ee;box-shadow:0 0 13px #f4514e54}
+.voice-mic.listening::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff817b;box-shadow:0 0 9px #ff5546;animation:micPulse 1.2s infinite}
+@keyframes micPulse{50%{opacity:.48;box-shadow:0 0 4px #ff5546}}
+.voice-modes{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 12px;color:#cfe2f7;font-size:12px}
+.voice-modes label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.voice-modes input{accent-color:#51c9ff;width:16px;height:16px;margin:0}
+.voice-status{color:#a9c3e0;font-size:12px;min-height:1.25em;margin:0;line-height:1.3}
+.voice-status.listen{color:#ffcfc8}.voice-status.good{color:#b1f4d8}.voice-status.warn{color:#ffbfb5}
+.voice-note{font-size:10px;color:#a5bacf;line-height:1.3}
+@media(max-width:400px){.voice-panel{padding:8px}.voice-modes{font-size:11px}.voice-status{font-size:11px}}
+
+
+.voice-help{border-top:1px solid #36526d;padding-top:8px;color:#bddbee;font-size:12px}.voice-help summary{cursor:pointer;color:#b5dfff;font-weight:750}.voice-help-body{display:grid;gap:7px;padding-top:9px;line-height:1.35}.voice-help-body p{margin:0}.voice-help-body code{overflow-wrap:anywhere;font-size:11px;color:#f5d895}.voice-help-body .secondary{font-size:12px;width:100%;text-align:left;border-color:#527697;color:#cfeafa}
+/* Stable transparent cel compositor, with the same registration and responsive anchors as V8. */
+.sprite>.sprite-raster,.sprite>.sprite-canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;display:block}
+.sprite>.sprite-canvas{visibility:hidden}
+.sprite[data-renderer="canvas"]>.sprite-canvas{visibility:visible}
+.sprite[data-renderer="canvas"]>.sprite-raster{visibility:hidden}
+.arena .sprite.mat.punch{animation:dashPunch9 1.12s linear both}
+@keyframes dashPunch9{
+ 0%{transform:translateX(0)}4%{transform:translateX(-1cqw)}9%{transform:translate(5cqw,-.4cqh)}
+ 14%{transform:translate(12cqw,-1.1cqh)}19%{transform:translate(20cqw,0)}
+ 26%,37%{transform:translateX(27cqw) scale(1.035)}
+ 45%{transform:translateX(24cqw)}54%{transform:translateX(19cqw)}67%{transform:translateX(9cqw)}
+ 82%,100%{transform:translateX(0)}
+}
+.arena .sprite.mat.kick{animation:dashKick9 1.16s linear both}
+@keyframes dashKick9{
+ 0%{transform:translate(0,0)}6%{transform:translate(-1cqw,0)}12%{transform:translate(5cqw,-.6cqh)}
+ 18%{transform:translate(12cqw,-.8cqh)}25%{transform:translate(19cqw,0)}
+ 37%,49%{transform:translate(24cqw,-2.2cqh) scale(1.045)}
+ 58%{transform:translate(19cqw,-1cqh)}70%{transform:translate(10cqw,0)}88%,100%{transform:translate(0,0)}
+}
+.arena .sprite.mat.wave{animation:chargeWave9 1.13s ease-in-out both}
+@keyframes chargeWave9{0%{transform:translateX(0)}16%{transform:translateX(-2cqw)}31%,52%{transform:translateX(4cqw) scale(1.035)}70%{transform:translateX(1cqw)}100%{transform:translateX(0)}}
+.arena .sprite.robot.hit{animation:recoil9 .68s var(--hit-delay,300ms) linear both}
+@keyframes recoil9{
+ 0%{transform:translateX(0);filter:brightness(1.65) drop-shadow(0 0 15px #68e6ff)}
+ 12%{transform:translate(1cqw,0)}26%{transform:translate(5cqw,-1cqh) rotate(3deg)}
+ 45%{transform:translate(7cqw,0) rotate(2deg)}58%{transform:translate(5cqw,0)}
+ 83%{transform:translate(1cqw,0)}100%{transform:translateX(0)}
+}
+.arena .sprite.robot.attack{animation:counter9 1.36s linear both}
+@keyframes counter9{0%{transform:translateX(0)}9%{transform:translateX(-5cqw)}17%{transform:translateX(-13cqw)}24%,40%{transform:translateX(-27cqw)}57%{transform:translateX(-20cqw)}75%{transform:translateX(-8cqw)}100%{transform:translateX(0)}}
+.arena[data-cinematic="1"] .mat.poseJump{animation:vault9 1.52s linear both}
+@keyframes vault9{0%,8%{transform:translate(0,0)}18%{transform:translate(6cqw,-17cqh)}28%{transform:translate(13cqw,-35cqh)}41%{transform:translate(23cqw,-47cqh)}55%{transform:translate(33cqw,-38cqh)}68%{transform:translate(42cqw,-13cqh)}77%,85%{transform:translate(46cqw,0)}100%{transform:translate(46cqw,0)}}
+.arena[data-cinematic="1"] .robot.finisherHit{animation:ko9 1.5s .65s linear both}
+@keyframes ko9{0%{transform:translateX(0)}15%{transform:translate(-4cqw,-3cqh)}35%{transform:translate(-16cqw,-20cqh) rotate(-13deg)}58%{transform:translate(-24cqw,-8cqh) rotate(-8deg)}76%,100%{transform:translate(-29cqw,0) rotate(0)}}
+
+
+.arena .sprite.robot.defeat{animation:down9 .42s ease-out both}
+@keyframes down9{from{opacity:.95}to{opacity:.75}}
+@media(max-width:740px){
+ .arena .sprite.mat.punch{animation-name:dashPunch9}
+ .arena .sprite.mat.kick{animation-name:dashKick9}
+ 
+ 
+}
+
+/* Physical floor registration; view remains the validated original academy arena. */
+.fight-world{--floor-bottom:17.5%;--floor-hero-height:65cqh;--floor-robot-height:69cqh;--floor-hero-half:39cqh;--floor-robot-half:41.4cqh}
+.arena .shadow{display:none}
+.arena-floor{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.arena-front{position:absolute;inset:0;background:inherit;pointer-events:none;z-index:6;clip-path:polygon(0 94%,100% 94%,100% 100%,0 100%)}
+.arena .sprite,.arena .sprite.mat.alt,.arena[data-cinematic="1"] .mat,.arena[data-cinematic="1"] .robot{bottom:var(--floor-bottom);max-width:none;overflow:visible}
+.arena .mat,.arena .sprite.mat.alt,.arena[data-cinematic="1"] .mat{height:var(--floor-hero-height);width:calc(var(--floor-hero-height)*1.2);left:calc(29cqw - var(--floor-hero-half))}
+.arena .robot,.arena[data-cinematic="1"] .robot{height:var(--floor-robot-height);width:calc(var(--floor-robot-height)*1.2);right:calc(28cqw - var(--floor-robot-half))}
+.arena[data-cinematic="1"] .mat.poseRear,.arena[data-cinematic="1"] .mat.poseFinisher{left:calc(75cqw - var(--floor-hero-half));width:calc(var(--floor-hero-height)*1.2);height:var(--floor-hero-height)}
+.arena[data-cinematic="1"] .robot.poseRear,.arena[data-cinematic="1"] .robot.finisherHit{right:calc(53cqw - var(--floor-robot-half));width:calc(var(--floor-robot-height)*1.2);height:var(--floor-robot-height)}
+
+.arena .sprite.mat{filter:drop-shadow(1px 2px 2px #4128197a) saturate(.96) sepia(.045)}
+.arena .sprite.robot{filter:drop-shadow(1px 2px 2px #3e241b80) saturate(.9) sepia(.075)}
+.arena[data-power="1"] .mat{filter:drop-shadow(0 0 3px #1594eb66) sepia(.025)}
+.arena[data-power="3"] .mat{filter:drop-shadow(0 0 6px #32baff91)}
+.arena[data-power="5"] .mat{filter:drop-shadow(0 0 10px #39baffc4) brightness(1.04)}
+.arena[data-power="7"] .mat,.arena[data-power="10"] .mat{filter:drop-shadow(0 0 14px #71d3ff) brightness(1.10)}
+/* Front wall sits in front of the feet while action effects remain attached to the world. */
+.arena .sprite.mat.poseJump{z-index:7}
+.arena .sprite.mat.punch{animation-name:floorPunch10}
+@keyframes floorPunch10{0%{transform:translateX(0)}4%{transform:translateX(-1cqw)}9%{transform:translate(5cqw,-.4cqh)}14%{transform:translate(13cqw,-1cqh)}19%{transform:translate(22cqw,0)}26%,37%{transform:translateX(30cqw) scale(1.035)}45%{transform:translateX(25cqw)}54%{transform:translateX(19cqw)}67%{transform:translateX(9cqw)}82%,100%{transform:translateX(0)}}
+.arena .sprite.mat.kick{animation-name:floorKick10}
+@keyframes floorKick10{0%{transform:translate(0,0)}6%{transform:translate(-1cqw,0)}12%{transform:translate(5cqw,-.6cqh)}18%{transform:translate(13cqw,-.8cqh)}25%{transform:translate(21cqw,0)}37%,49%{transform:translate(28cqw,-2.2cqh) scale(1.04)}58%{transform:translate(19cqw,-1cqh)}70%{transform:translate(10cqw,0)}88%,100%{transform:translate(0,0)}}
+.arena[data-cinematic="1"] .robot.finisherHit{animation-name:floorKO10}
+@keyframes floorKO10{0%{transform:translateX(0)}15%{transform:translate(-4cqw,-3cqh)}35%{transform:translate(-14cqw,-20cqh) rotate(-13deg)}58%{transform:translate(-18cqw,-8cqh) rotate(-8deg)}76%,100%{transform:translate(-20cqw,0) rotate(0)}}
+@media(max-width:740px){
+ .fight-world{--floor-hero-height:59cqh;--floor-robot-height:62cqh;--floor-hero-half:35.4cqh;--floor-robot-half:37.2cqh}
+ .arena .mat,.arena .sprite.mat.alt,.arena[data-cinematic="1"] .mat{left:calc(27cqw - var(--floor-hero-half))}
+ .arena .robot,.arena[data-cinematic="1"] .robot{right:calc(27cqw - var(--floor-robot-half))}
+ .arena .sprite.mat.punch{animation-name:floorPunch10}.arena .sprite.mat.kick{animation-name:floorKick10}
+}
+
+
+/* V20: grounded footwork and compositor-friendly motion */
+.arena .sprite {will-change:transform;}
+.arena .sprite.mat.punch{animation-timing-function:cubic-bezier(.35,.05,.65,.95)}
+.arena .sprite.mat.kick{animation-timing-function:cubic-bezier(.35,.05,.65,.95)}
+.arena .sprite.robot.hit{animation-timing-function:cubic-bezier(.22,.7,.35,1)}
+.arena .sprite.mat.groundDodge{animation:groundDodge20 1.05s both;}
+@keyframes groundDodge20{0%,100%{transform:translateX(0)}18%{transform:translate(-3cqw,2cqh) scaleY(.94)}42%{transform:translate(-9cqw,2cqh) scaleY(.96)}70%{transform:translateX(-4cqw)}}
+@media(prefers-reduced-motion:reduce){.arena .sprite.mat.groundDodge{animation:none}}
+
+/* V22: continuous grounded two-hit combinations */
+.arena .sprite.mat.chain21{animation:chainHero21 1.48s linear both;z-index:5}
+.arena .sprite.robot.chain21{animation:chainRobot21 1.48s linear both}
+@keyframes chainHero21{0%{transform:translateX(0)}8%{transform:translateX(-1cqw)}22%{transform:translateX(25cqw)}28%{transform:translateX(30cqw)}39%{transform:translateX(26cqw)}49%{transform:translateX(27cqw)}56%{transform:translateX(31cqw)}66%{transform:translateX(28cqw)}78%{transform:translateX(18cqw)}92%,100%{transform:translateX(0)}}
+@keyframes chainRobot21{0%,27%{transform:translateX(0)}33%{transform:translateX(2cqw) rotate(3deg)}46%{transform:translateX(1cqw)}55%{transform:translateX(1cqw)}62%{transform:translateX(4cqw) rotate(5deg)}76%{transform:translateX(2cqw)}95%,100%{transform:translateX(0)}}
+@media(prefers-reduced-motion:reduce){.arena .sprite.chain21{animation:none!important}}
+.sprite[data-renderer="canvas"]>.sprite-raster{display:none!important}.sprite:not([data-renderer="canvas"])>.sprite-canvas{display:none!important}.ghost{display:none!important}
+/* V26: small impact flash at each technique’s real strike height. */
+.arena.v26-technique .impact{visibility:visible;top:var(--tech-hit-y,46%);left:69%;width:9%;margin-top:-4%;margin-left:-4.5%;z-index:7}
+.arena.v26-technique .impact.show{animation:impactHit .28s ease-out both}
+.arena.v26-technique .damage.show{animation-delay:0s}
+.arena.v26-technique .attack-tag{max-width:94%;white-space:normal;text-align:center}
+.arena.v26-technique .attack-tag.show{animation-duration:1.38s}
+.arena.v26-technique .mat{z-index:5}
+@media(prefers-reduced-motion:reduce){.arena.v26-technique .impact{visibility:hidden}}
+
+/* V27 character selection and individual power colours */
+.setup .modal{width:min(100%,720px);padding:clamp(12px,2vw,22px)}
+.hero-picker{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;margin:10px 0 5px}
+.hero-choice{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:0;border:1px solid #49617c;border-radius:10px;background:linear-gradient(150deg,#152b3d,#07111e);color:#fff;padding:5px 3px 7px;overflow:hidden;transition:background .15s,border-color .15s}
+.hero-choice:before{content:"";position:absolute;inset:9% 9% 22%;background:radial-gradient(ellipse,color-mix(in srgb,var(--hero-card) 27%,transparent),transparent 72%);pointer-events:none}
+.hero-choice img{position:relative;width:100%;height:clamp(66px,12vw,116px);object-fit:contain;object-position:center bottom}
+.hero-choice strong{position:relative;font-size:clamp(11px,1.6vw,15px);white-space:nowrap}
+.hero-glyph{position:absolute;top:5px;left:6px;color:var(--hero-card);font-weight:900;font-size:18px;line-height:1;text-shadow:0 0 10px #000}
+.hero-choice.selected{border:2px solid var(--hero-card);background:linear-gradient(145deg,color-mix(in srgb,var(--hero-card) 23%,#0b1425),#07111e);box-shadow:0 0 13px color-mix(in srgb,var(--hero-card) 34%,transparent);padding:4px 2px 6px}
+.hero-description{text-align:center;color:#f7dc98!important;font-weight:750;margin:8px 0!important}
+.duel-instructions{font-size:12px!important;margin:6px 0!important}
+.audio-volume{display:flex;align-items:center;gap:8px;font-size:12px;margin:11px 0 6px;color:#dbe9ff}.audio-volume input{min-width:40px;flex:1;accent-color:#e4ba67}.audio-volume output{min-width:38px;text-align:right}
+.arena .hero-label{color:var(--hero-light,#8deaff)}.arena .sprite.mat,.arena .sprite.mat.alt,.arena[data-cinematic="1"] .mat{height:calc(var(--floor-hero-height)*var(--hero-scale,1));width:calc(var(--floor-hero-height)*1.2*var(--hero-scale,1));left:calc(29cqw - var(--floor-hero-half)*var(--hero-scale,1))}
+@media(max-width:740px){.arena .sprite.mat,.arena .sprite.mat.alt,.arena[data-cinematic="1"] .mat{left:calc(27cqw - var(--floor-hero-half)*var(--hero-scale,1))}}.arena[data-cinematic="1"] .mat.poseRear,.arena[data-cinematic="1"] .mat.poseFinisher{left:calc(75cqw - var(--floor-hero-half)*var(--hero-scale,1))}.arena .hudcard:first-child .energy span{background:linear-gradient(90deg,var(--hero-base,#126aee),var(--hero-color,#35bbff))}
+.arena[data-power="1"] .mat,.arena[data-power="3"] .mat{filter:drop-shadow(0 0 6px color-mix(in srgb,var(--hero-color,#35bbff) 65%,transparent))}
+.arena[data-power="5"] .mat,.arena[data-power="7"] .mat,.arena[data-power="10"] .mat{filter:drop-shadow(0 0 12px var(--hero-color,#35bbff)) brightness(1.05)}
+.arena.v26-technique .impact{background:radial-gradient(circle,#fff9ec 0%,#fff1cf 7%,var(--hero-light,#b6edff) 14%,var(--hero-color,#4abfff) 35%,transparent 68%)}
+.arena .arcade-impact-title{color:var(--hero-light,#e5fbff);text-shadow:0 3px 0 #12396b,0 0 18px var(--hero-color,#10adff),0 0 48px var(--hero-base,#0077ff)}
+@media(max-width:600px){.hero-picker{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.setup .modal{padding:10px}.hero-choice img{height:64px}.hero-glyph{font-size:14px;top:3px;left:4px}.hero-choice strong{font-size:10px}}
+.music-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0 9px;padding-top:9px;border-top:1px solid #334964}
+.music-controls button{font-size:12px;padding:7px 10px;white-space:nowrap;min-height:36px}
+.music-controls button[aria-pressed="true"]{border-color:#e4ba67;color:#f7d58f}
+.music-controls .audio-volume{flex:1;margin:0;min-width:170px}
+.music-controls .audio-volume label{white-space:nowrap}
+@media(max-width:450px){.music-controls .audio-volume{flex-basis:100%}}
+/* V30: grounded, right-hand knockout; no side swap or mirrored victory pose. */
+.arena[data-cinematic="1"] .robot.ultimateKO{animation:ultimateRight30 1.65s .67s both;z-index:3}
+@keyframes ultimateRight30{
+ 0%{transform:translate(0,0)}12%{transform:translate(1.5cqw,-1cqh);filter:brightness(1.8)}
+ 31%{transform:translate(5cqw,-6cqh) rotate(5deg)}
+ 53%{transform:translate(3cqw,0) rotate(0)}
+ 77%,100%{transform:translate(0,0);opacity:.82}
+}
+@media(prefers-reduced-motion:reduce){.arena[data-cinematic="1"] .robot.ultimateKO{animation:none}}
+.academy-back{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}.topactions{flex-wrap:wrap;justify-content:flex-end}@media(max-width:600px){.top{align-items:flex-start;flex-wrap:wrap}.topactions{justify-content:flex-start}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="top"><div class="brand"><div class="logo" aria-hidden="true">∞</div><div><h1>MATHEMA</h1><p>Arène d'entraînement · Duel</p></div></div><div class="topactions"><a class="secondary academy-back" href="../index.html">← Académie</a><button class="secondary" id="sound" aria-pressed="true">Bruitages : activés</button><button class="secondary" id="reset" disabled>Recommencer</button></div></header>
+<section class="arena" id="arena" aria-label="Combat entre Mathéo et la Sentinelle">
+  <div class="hud"><div class="hudcard"><div class="fightername"><span class="hero-label">∞ MATHÉO</span><small id="playerHP">100 PV</small></div><div class="hp" role="meter" aria-label="Points de vie de Mathéo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span id="playerBar"></span></div><div class="energy"><span id="energyBar"></span></div><div class="energylabel" id="energyLabel">ÉNERGIE 0%</div></div><div class="versus">VS</div><div class="hudcard enemy"><div class="fightername"><span class="enemy-label">SENTINELLE Ω</span><small id="enemyHP">270 PV</small></div><div class="hp" role="meter" aria-label="Points de vie de la Sentinelle" aria-valuemin="0" aria-valuemax="270" aria-valuenow="270"><span id="enemyBar"></span></div></div></div>
+  <div class="fight-world" id="fightWorld"><div class="fight-light"></div><div id="aura" class="aura"></div><div id="infinityFx" class="infinity-effect" aria-hidden="true">∞</div><div class="shadow a"></div><div class="shadow b"></div><canvas id="arenaFloor" class="arena-floor" aria-hidden="true"></canvas>
+  <div class="sprite mat" id="mat" role="img" aria-label="Mathéo, héros en position de combat"><img class="sprite-raster" alt="" src="assets/matheo-initial.webp"><canvas class="sprite-canvas" width="720" height="600" aria-hidden="true"></canvas></div>
+  <div class="sprite robot" id="robot" role="img" aria-label="Sentinelle métallique de Mékhanos"><img class="sprite-raster" alt="" src="assets/sentinelle-initial.webp"><canvas class="sprite-canvas" width="720" height="600" aria-hidden="true"></canvas></div>
+  <div class="blast" id="blast"></div><div id="impact" class="impact"></div><div id="wave" class="energywave"></div><div id="shield" class="shield"></div><div class="flash" id="flash"></div>
+  <div id="energyHand" class="energyhand"></div><div id="fxRings" class="fx-rings" aria-hidden="true"><i></i><i></i><i></i></div><div id="particles" class="particles" aria-hidden="true"></div><canvas id="arcadeCanvas" class="arcade-fx" aria-hidden="true"></canvas><div id="arenaFront" class="arena-front" aria-hidden="true"></div></div><div id="attackTag" class="attack-tag"></div><div class="combotext" id="comboText"></div><div class="damage" id="damage"></div><div class="arcade-impact-title" id="arcadeTitle" aria-hidden="true"><div>INFINI<small>COMBO ULTIME · 10 / 10</small></div></div><div id="floatingcalc" class="floatingcalc" hidden role="status" aria-live="polite"></div><div id="robotCharge" class="robotcharge" hidden><small>Charge de la Sentinelle</small><strong id="chargePercent">0 %</strong><div class="chargebar"><span id="chargeFill"></span></div></div><div id="challengeSeq" class="challenge-seq" hidden></div><div class="arena-caption">L'arène de MATHEMA</div>
+  <div class="setup" id="setup"><section class="modal" aria-labelledby="setupTitle"><h2 id="setupTitle">Choisis ton héros</h2><div id="heroPicker" class="hero-picker" role="group" aria-label="Héros jouables"></div><p id="heroDescription" class="hero-description"></p><p class="duel-instructions">Résous les calculs bleus pour attaquer, les rouges pour te défendre. Dix bonnes réponses libèrent ton pouvoir ultime.</p><div class="formgrid"><label>Calculs<select id="topic"><option value="mix">Mélange</option><option value="add">Additions</option><option value="sub">Soustractions</option><option value="mul">Multiplications</option><option value="div">Divisions exactes</option></select></label><label>Difficulté<select id="level"><option value="1">Apprenti</option><option value="2">Héros</option><option value="3">Maître</option></select></label></div><label class="timer-row"><input type="checkbox" id="timed"> Activer le défi chronométré</label><button id="start" class="primary wide">Commencer le duel</button></section></div>
+  <div class="endcard" id="end" hidden><section class="modal" aria-live="polite"><h2 id="endTitle">Victoire !</h2><p id="endText"></p><div class="endstats"><div><strong id="endGood">0</strong><small>bonnes réponses</small></div><div><strong id="endAccuracy">0 %</strong><small>réussite</small></div><div><strong id="endXP">0</strong><small>XP</small></div></div><button class="primary wide" id="again">Rejouer</button><button class="secondary wide" id="change" style="margin-top:8px">Changer de héros / paramètres</button></section></div>
+</section>
+<section class="controls" id="controls">
+<div class="panel"><div id="defensePanel" class="defense-panel" hidden><div><strong id="defenseTitle">Bouclier ∞</strong><small id="defenseHint"></small></div><div id="pips" class="pips"></div></div><div class="question"><div><div class="eyebrow" id="questionLabel">Calcul mental</div><h2 id="question">Prêt ?</h2></div><div class="clock" id="clock">∞</div></div><div class="timerbar" id="timerbar"><span id="timerfill"></span></div><div class="answerform" id="answerform" role="group" aria-label="Saisir et valider ta réponse"><input id="answer" type="text" inputmode="text" maxlength="80" autocomplete="off" aria-label="Ta réponse" placeholder="Ta réponse" disabled><button id="validate" class="primary" type="button" disabled>Valider</button></div><div class="voice-panel" role="group" aria-label="Réponse vocale"><button id="voiceMic" class="voice-mic" type="button" aria-pressed="false" disabled>🎙 Répondre à la voix</button><div class="voice-modes"><label><input id="voiceAuto" type="checkbox" checked> Validation directe</label><label><input id="voiceHands" type="checkbox" disabled> Mains libres</label></div><p class="voice-status" id="voiceStatus" role="status" aria-live="polite">Micro désactivé.</p><div class="voice-note">Reconnaissance française du navigateur. Autorisation micro requise ; la voix peut être traitée en ligne.</div><details class="voice-help" id="voiceHelp"><summary>Micro refusé ? Tester ou utiliser la dictée Windows</summary><div class="voice-help-body"><button type="button" id="micTest" class="secondary">Tester l’autorisation du micro</button><p id="micTestStatus" class="voice-status" role="status" aria-live="polite">Teste l’accès du navigateur, sans enregistrer ta voix.</p><p>Chrome : ouvre <code>chrome://settings/content/microphone</code>, choisis ton micro et vérifie les autorisations. Ouvre le fichier téléchargé en dehors de l’aperçu ChatGPT.</p><button type="button" id="windowsVoice" class="secondary">Utiliser la dictée Windows (Windows + H)</button><p>La case réponse accepte aussi les nombres en toutes lettres. Dicte le résultat, puis valide.</p></div></details></div><div class="keypad" id="keypad" aria-label="Pavé numérique"></div><p id="feedback" class="feedback" role="status" aria-live="polite">Choisis les calculs et commence ton duel.</p></div>
+<div class="panel"><div class="eyebrow">Tes performances</div><div class="summary"><div class="metric"><strong id="xp">0</strong><span>XP</span></div><div class="metric"><strong id="combo">0</strong><span>Combo</span></div><div class="metric"><strong id="accuracy">—</strong><span>Réussite</span></div><div class="metric"><strong id="guardCount">0</strong><span>Boucliers</span></div></div><div class="powerstatus" id="powerStatus"><span id="heroPowerIcon">∞</span><div><strong id="powerTitle">Pouvoir de l’infini</strong><small id="specialInfo">0 / 10 · Énergie en progression</small></div></div><div class="audio-volume"><label for="volume">Volume des bruitages</label><input id="volume" type="range" min="0" max="100" value="65" aria-label="Volume des bruitages"><output id="volumeLabel" for="volume">65 %</output></div>
+<div class="music-controls"><button type="button" class="secondary" id="musicToggle" aria-pressed="true">Musique : activée</button><div class="audio-volume"><label for="musicVolume">Volume musique</label><input id="musicVolume" type="range" min="0" max="100" value="40" aria-label="Volume de la musique"><output id="musicVolumeLabel" for="musicVolume">40 %</output></div></div><p class="info"><strong style="color:#91ddff">Bleu : attaque.</strong> <strong style="color:#ffaaa4">Rouge : défense.</strong> Réussis 7 calculs puis les 3 du combo ultime. En cas d’erreur, 3 réponses consécutives activent le bouclier.</p></div>
+</section>
+<footer class="footer"><span>Entraînement libre · Résultats non enregistrés</span><span>Clavier ou écran tactile</span></footer>
+</main>
+<script src="assets/sprites-01.js"></script>
+<script src="assets/sprites-02.js"></script>
+<script src="assets/sprites-03.js"></script>
+<script src="assets/sprites-04.js"></script>
+<script src="assets/sprites-05.js"></script>
+<script src="assets/sprites-06.js"></script>
+<script src="assets/sprites-07.js"></script>
+<script src="assets/sprites-08.js"></script>
+<script src="assets/sprites-09.js"></script>
+<script src="assets/sprites-10.js"></script>
+<script src="assets/sprites-11.js"></script>
+<script src="assets/sprites-12.js"></script>
+<script src="assets/sprites-13.js"></script>
+<script src="assets/bruitages.js"></script>
+<script src="assets/duel.js"></script>
+</body>
+</html>
