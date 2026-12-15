@@ -829,15 +829,28 @@ function canAnswer(){return state.phase==="question"||state.phase==="defense"||s
 function random(a,b){return a+Math.floor(Math.random()*(b-a+1))}
 let round=0, count=0, budget=0, mulCount=0;
 const durations=[0,60000,50000,40000,30000], names=["Apprentissage","Défense I","Contre-attaque","Défense II","Attaque ultime"];
+let v31Deck=[],v31DeckRound=-1,v31Seen=new Set();
 function generate(topic,level){
- let t=topic==="mix"?["mul","add","sub"][state.number%3]:topic;
- let a,b,op,answer,hint;
- if(t==="mul"||t==="div"){a=Math.min(9,2+Math.floor(mulCount++/(topic==="mix"?2:6)));b=random(2,9);
+ if(v31DeckRound!==round||state.number===0){v31DeckRound=round;v31Seen.clear();v31Deck=["mul","mul","mul","mul","div","div","div","add","add","sub"];for(let i=9;i>0;i--){let j=random(0,i);[v31Deck[i],v31Deck[j]]=[v31Deck[j],v31Deck[i]]}}
+ let t=topic==="mix"?v31Deck[count%10]:topic;
+ let a,b,op,answer,hint,q;
+ for(let attempt=0;attempt<80;attempt++){
+ if(t==="mul"||t==="div"){
+ let max=[4,5,6,8,9][Math.min(round,4)];let table=random(2,max),factor=random(2,9);
  const tips=["Double le nombre.","Double le nombre puis ajoute-le.","Double le nombre, puis double encore.","Multiplie par 10 puis prends la moitié.","Multiplie par 3 puis double.","Multiplie par 5 puis ajoute le double.","Double trois fois.","Multiplie par 10 puis retire le nombre."];
- hint=tips[a-2]+" Nombre de départ : "+b+".";
- if(t==="mul"){op="×";answer=a*b}else{op="÷";answer=b;a=a*b;hint="Cherche le facteur manquant dans la table."}}
- else {a=random(10,level===1?100:300);b=round===0?([9,19,99][state.number%3]):[9,19,98,99][state.number%4];if(t==="sub")a=Math.max(a,b);op=t==="add"?"+":"−";answer=t==="add"?a+b:a-b;let near=Math.ceil(b/10)*10;hint=(t==="add"?"Ajoute ":"Retire ")+near+", puis "+(t==="add"?"retire ":"ajoute ")+(near-b)+"."}
- return {text:a+" "+op+" "+b,answer,hint};
+ if(t==="mul"){a=factor;b=table;op="×";answer=a*b;hint=tips[table-2]+" Nombre de départ : "+factor+"."}
+ else{a=table*factor;b=table;op="÷";answer=factor;hint="Dans la table de "+table+", cherche le nombre qui donne "+a+"."}
+ }else{
+ b=random(0,1)?[9,19,29,39,49,98,99][random(0,6)]:random(2,30);
+ a=t==="sub"?b+random(12,level===1?100:250):random(12,level===1?100:250);
+ op=t==="add"?"+":"−";answer=t==="add"?a+b:a-b;
+ let near=Math.round(b/10)*10,delta=b-near;
+ if(near>=10&&Math.abs(delta)<=2&&delta!==0){let correction=t==="add"?delta:-delta;hint=(t==="add"?"Ajoute ":"Retire ")+near+", puis "+(correction>0?"ajoute ":"retire ")+Math.abs(correction)+"."}
+ else{let tens=Math.floor(b/10)*10,units=b%10;hint=tens?(t==="add"?"Ajoute ":"Retire ")+tens+", puis "+units+".":"Compte "+b+" unités "+(t==="add"?"en avant.":"en arrière.")}
+ }
+ q={text:a+" "+op+" "+b,answer,hint};let key=t==="mul"?[a,b].sort((x,y)=>x-y).join("×"):q.text;if(!v31Seen.has(key)){v31Seen.add(key);break}
+ }
+ return q;
 }
 let chainTimers=[], chainAnimations=[];
 function cancelChain(){chainTimers.forEach(clearTimeout);chainTimers=[];chainAnimations.forEach(a=>a.cancel());chainAnimations=[]}
