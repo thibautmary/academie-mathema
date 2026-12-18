@@ -48,7 +48,7 @@ function selectHero(id){
 function initRoster(){
  for(const [id,h] of Object.entries(heroRoster)){
   const button=document.createElement("button");button.type="button";button.className="hero-choice";button.dataset.hero=id;button.style.setProperty("--hero-card",h.color);button.setAttribute("aria-pressed","false");button.setAttribute("aria-label",h.name+" – "+h.specialty);
-  const portrait=document.createElement("img");portrait.src=id==="mat"?poses.guard:heroAssets[id].guard;portrait.alt="";portrait.draggable=false;
+  const portrait=document.createElement("img");portrait.src=({mat:"../MATHEO.WEBP.png",ali:"../ALI.WEBP.png",ana:"../ANA.WEBP.png",aria:"../ARI.WEBP.png",geo:"../GEO.WEBP.png"})[id]||(id==="mat"?poses.guard:heroAssets[id].guard);portrait.alt="";portrait.draggable=false;
   const name=document.createElement("strong");name.textContent=h.name;
   const glyph=document.createElement("span");glyph.className="hero-glyph";glyph.textContent=h.symbol;
   button.append(portrait,glyph,name);button.addEventListener("click",()=>{selectHero(id);sound("select")});$("heroPicker").append(button);
