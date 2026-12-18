@@ -414,6 +414,14 @@ button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.
 }
 @media(prefers-reduced-motion:reduce){.arena[data-cinematic="1"] .robot.ultimateKO{animation:none}}
 .academy-back{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}.topactions{flex-wrap:wrap;justify-content:flex-end}@media(max-width:600px){.top{align-items:flex-start;flex-wrap:wrap}.topactions{justify-content:flex-start}}
+
+/* Portrait-style selection cards: existing combat artwork, selection only */
+.hero-choice{isolation:isolate;min-height:145px;border-color:color-mix(in srgb,var(--hero-card) 55%,#26364b);background:radial-gradient(ellipse at 50% 25%,color-mix(in srgb,var(--hero-card) 30%,#101b2c),#07111e 75%)}
+.hero-choice img{height:clamp(100px,16vw,160px);object-fit:cover;object-position:50% 15%;transform:scale(1.35);transform-origin:50% 15%;pointer-events:none}
+.hero-choice strong{z-index:2;width:100%;padding:7px 0 3px;text-align:center;background:linear-gradient(transparent,#07111e 35%);text-shadow:0 2px 4px #000}
+.hero-choice .hero-glyph{z-index:3;text-shadow:0 0 5px #000,0 0 8px #000}
+.hero-choice.selected{box-shadow:0 0 18px color-mix(in srgb,var(--hero-card) 65%,transparent),inset 0 0 14px color-mix(in srgb,var(--hero-card) 25%,transparent)}
+@media(max-width:600px){.hero-choice{min-height:100px}.hero-choice img{height:85px}.hero-choice strong{padding:5px 0 2px}}
 </style>
 </head>
 <body>
