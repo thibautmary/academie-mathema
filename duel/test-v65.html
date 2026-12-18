@@ -683,6 +683,7 @@ function selectHero(id){
 }
 function initRoster(){
  for(const [id,h] of Object.entries(heroRoster)){
+  if(id==="mystery")continue;
   const button=document.createElement("button");button.type="button";button.className="hero-choice";button.dataset.hero=id;button.style.setProperty("--hero-card",h.color);button.setAttribute("aria-pressed","false");button.setAttribute("aria-label",h.name+" – "+h.specialty);
   const portrait=document.createElement("img");portrait.src=id==="mat"?poses.guard:heroAssets[id].guard;portrait.alt="";portrait.draggable=false;
   const name=document.createElement("strong");name.textContent=h.name;
