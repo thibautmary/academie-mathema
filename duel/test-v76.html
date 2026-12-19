@@ -1144,15 +1144,15 @@ const arenaScene=(()=>{
   let elevation=clamp(baseline-r.y,0,H*.50);
   const separation=elevation/H,body=r.w*.31,contact=1-clamp(separation*2.8,0,.8);
   const x=r.x,y=baseline-1; // feet remain on the floor plane while the body jumps
-  g.save();floorPath();
-  radialShadow(x+7+elevation*.18,y+3,Math.max(13,body*(.72+separation*1.9)),Math.max(3,body*.14+elevation*.06),.48*contact);
+  g.save();
+  radialShadow(x+7+elevation*.18,y+3,Math.max(13,body*(.72+separation*1.9)),Math.max(3,body*.14+elevation*.06),.13*contact);
   
   // Cast the actual registered silhouette across the stones. No extra drawn character.
   const local=node.querySelector?.(node.dataset.renderer==="canvas"?".sprite-canvas":".sprite-raster");
   if(local&&(local.width||local.naturalWidth)&&(local.height||local.naturalHeight)){
    g.save();try{
-    g.globalAlpha=.66*(.55+.45*contact);g.filter="brightness(0) blur(0.55px)";
-    g.translate(x+elevation*.22,y);g.transform(.92,0,-1.05,-.27,0,0);
+    g.globalAlpha=.78*(.55+.45*contact);g.filter="brightness(0) blur(0.35px)";
+    g.translate(x+elevation*.22,y);g.transform(.92,0,-1.15,-.13,0,0);
     g.drawImage(local,-r.w/2,-r.h,r.w,r.h)
    }catch{}finally{g.restore()}
   }
