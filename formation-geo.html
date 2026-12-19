@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101b30"><title>Formation de Geo — MATHEMA</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}body{display:grid;place-items:center;background:#101b30;color:#f8e6ba;font-family:Georgia,'Times New Roman',serif}
+:root{--room:url('formation-geo-paysage.webp')}
+body::before{content:"";position:fixed;inset:-12px;background:var(--room) center/cover no-repeat;filter:blur(16px) brightness(.6)}
+.room{position:relative;width:min(100vw,177.68dvh);height:min(100dvh,56.28vw);background:var(--room) center/100% 100% no-repeat;container-type:size}
+.board{position:absolute;left:36%;right:14%;top:22%;bottom:36.4%;display:flex;flex-direction:column;justify-content:center;gap:1.15cqh;text-align:center;padding:0 1.2cqw;min-height:0}
+h1{font-size:clamp(15px,2.1cqw,35px);margin:0;color:#ffdd85;line-height:1.12;text-shadow:0 2px 6px #000}
+.subtitle{margin:0;color:#f1d799;font-size:clamp(10px,1.2cqw,19px);line-height:1.1}
+.chapters{display:grid;gap:0.9cqh;min-height:0}
+.chapter{display:flex;align-items:center;text-align:left;gap:1cqw;min-height:0;border:1px solid #d5ad59;border-radius:8px;background:linear-gradient(100deg,#1d3556,#14233c);padding:1cqh 1.1cqw;color:#fff4d7;text-decoration:none;font-size:clamp(11px,1.35cqw,23px);line-height:1.1}
+.chapter.active{background:linear-gradient(105deg,#f9df97,#c59b4e);color:#15233a;font-weight:bold;box-shadow:0 0 12px #dbb96455}
+.chapter.active:hover,.chapter.active:focus-visible{box-shadow:0 0 20px #f7d480;outline:2px solid #fff3bc}
+.chapter.pending{opacity:.79;border-color:#947d55}
+.num{flex:none;display:grid;place-items:center;border:1px solid currentColor;border-radius:50%;width:clamp(18px,2cqw,33px);aspect-ratio:1;font-size:.85em}
+.chapter .label{flex:1;min-width:0}.status{font:clamp(8px,.86cqw,14px)/1.1 system-ui,sans-serif;white-space:nowrap;flex:none}
+.back{position:absolute;bottom:2.5%;left:2%;text-decoration:none;padding:clamp(6px,1.1cqh,12px) clamp(9px,1.3cqw,20px);color:#ffe3a0;background:#101c35eb;border:1px solid #deb456;border-radius:9px;font-weight:bold;font-size:clamp(12px,1.1cqw,20px)}
+.back:focus-visible{outline:2px solid white}
+@media(orientation:portrait){:root{--room:url('formation-geo-portrait.webp')}.room{width:min(100vw,56.28dvh);height:min(100dvh,177.68vw)}.board{left:36.5%;right:10.4%;top:21.7%;bottom:33.9%;padding:0 1.2cqw;gap:1.35cqh}h1{font-size:clamp(14px,4.2cqw,24px)}.subtitle{font-size:clamp(11px,3cqw,15px)}.chapters{gap:1.05cqh}.chapter{padding:1.05cqh 1.7cqw;gap:1.7cqw;font-size:clamp(11px,3.2cqw,17px);border-radius:7px;line-height:1.2}.num{width:clamp(16px,5cqw,24px)}.status{font-size:clamp(8px,2.3cqw,12px)}.chapter .label{overflow-wrap:anywhere}.back{font-size:clamp(11px,3cqw,16px)}}
+@media(orientation:landscape) and (max-height:430px){.board{gap:.65cqh}h1{font-size:clamp(11px,2cqw,20px)}.subtitle{font-size:clamp(8px,1.1cqw,13px)}.chapters{gap:.55cqh}.chapter{padding:.5cqh .8cqw;font-size:clamp(9px,1.3cqw,15px);border-radius:5px}.num{width:clamp(12px,1.8cqw,22px)}.status{font-size:clamp(7px,.9cqw,10px)}}
+</style></head>
+<body><main class="room" aria-label="Salle de formation de Geo — Géométrie, grandeurs et mesures">
+<section class="board" aria-label="Parcours de formation">
+<h1>Ma formation</h1><p class="subtitle">Géométrie avec Geo</p>
+<div class="chapters" aria-label="Chapitres à venir">
+<div class="chapter pending"><span class="num">1</span><span class="label">Figures et constructions</span><span class="status">À venir</span></div>
+<div class="chapter pending"><span class="num">2</span><span class="label">Angles et longueurs</span><span class="status">À venir</span></div>
+<div class="chapter pending"><span class="num">3</span><span class="label">Périmètres et aires</span><span class="status">À venir</span></div>
+<div class="chapter pending"><span class="num">4</span><span class="label">Volumes</span><span class="status">À venir</span></div>
+</div></section><a class="back" href="explorer-academie.html">‹ Retour au hall</a></main></body></html>
