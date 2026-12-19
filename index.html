@@ -791,6 +791,64 @@ html:has(#epreuve-ari:not([hidden]) #ari-valider:not([hidden])):not(:has(#ari01-
 @media(max-width:520px){html:has(#epreuve-ari:not([hidden]) #ari-valider:not([hidden])):not(:has(#ari01-module)) body #epreuve-ari #ari-reponses .ari-pave{grid-template-columns:minmax(0,1fr);gap:5px} html:has(#epreuve-ari:not([hidden]) #ari-valider:not([hidden])):not(:has(#ari01-module)) body #epreuve-ari #ari-reponses .ari-groupe-manuscrit{width:min(100%,180px);gap:3px}}
 @media(max-height:500px) and (orientation:landscape){html:has(#epreuve-ari:not([hidden]) #ari-valider:not([hidden])):not(:has(#ari01-module)) body #epreuve-ari{padding:10px 24px;gap:5px;width:min(930px,calc(100vw - 20px))} html:has(#epreuve-ari:not([hidden]) #ari-valider:not([hidden])):not(:has(#ari01-module)) body #epreuve-ari h1{font-size:26px} html:has(#epreuve-ari:not([hidden]) #ari-valider:not([hidden])):not(:has(#ari01-module)) body #epreuve-ari h2{font-size:19px} html:has(#epreuve-ari:not([hidden]) #ari-valider:not([hidden])):not(:has(#ari01-module)) body #epreuve-ari #ari-reponses:has(>button:nth-child(4):last-child){grid-template-columns:1fr 1fr} }
 
+/* MATHEMA — bilan synthétique sur un écran, parcours détaillé dans sa propre vue. */
+html:has(#epreuve-ari:not([hidden]) #ari-bilan[data-vue="resume"]),html:has(#epreuve-ari:not([hidden]) #ari-bilan[data-vue="resume"]) body{height:100%;min-height:0;overflow:hidden!important;overscroll-behavior:none}
+html:has(#epreuve-ari:not([hidden]) #ari-bilan[data-vue="resume"]) body > :not(main):not(script),html:has(#epreuve-ari:not([hidden]) #ari-bilan[data-vue="parcours"]) body > :not(main):not(script){display:none!important}
+html:has(#epreuve-ari:not([hidden]) #ari-bilan[data-vue="resume"]) body > main,html:has(#epreuve-ari:not([hidden]) #ari-bilan[data-vue="parcours"]) body > main{width:100%;max-width:none;padding:0;margin:0}
+html:has(#epreuve-ari:not([hidden]) #ari-bilan[data-vue="resume"]) body > main{height:100%}
+html:has(#epreuve-ari:not([hidden]) #ari-bilan[data-vue="resume"]) body > main > :not(:has(#epreuve-ari)),html:has(#epreuve-ari:not([hidden]) #ari-bilan[data-vue="parcours"]) body > main > :not(:has(#epreuve-ari)){display:none!important}
+html:has(#epreuve-ari:not([hidden]) #ari-bilan[data-vue="resume"]) body > main > .panel:has(#epreuve-ari),html:has(#epreuve-ari:not([hidden]) #ari-bilan[data-vue="parcours"]) body > main > .panel:has(#epreuve-ari){border:0;background:none;box-shadow:none;padding:0;margin:0;max-width:none;width:100%}
+html:has(#epreuve-ari:not([hidden]) #ari-bilan[data-vue="resume"]) body > main > .panel:has(#epreuve-ari) > :not(#epreuve-ari),html:has(#epreuve-ari:not([hidden]) #ari-bilan[data-vue="parcours"]) body > main > .panel:has(#epreuve-ari) > :not(#epreuve-ari){display:none!important}
+html:has(#epreuve-ari:not([hidden]) #ari-bilan[data-vue="resume"]) body #epreuve-ari{position:fixed;left:var(--test-center-x,50%);top:var(--test-center-y,50%);transform:translate(-50%,-50%) scale(var(--test-scale,1));transform-origin:center;width:min(1040px,calc(100vw - 28px));max-width:none;margin:0;padding:clamp(12px,2.4vh,24px)}
+html:has(#epreuve-ari:not([hidden]) #ari-bilan[data-vue="resume"]) body #epreuve-ari>:not(#ari-reponses),html:has(#epreuve-ari:not([hidden]) #ari-bilan[data-vue="parcours"]) body #epreuve-ari>:not(#ari-reponses){display:none!important}
+html:has(#epreuve-ari:not([hidden]) #ari-bilan[data-vue="resume"]) body #epreuve-ari #ari-reponses,html:has(#epreuve-ari:not([hidden]) #ari-bilan[data-vue="parcours"]) body #epreuve-ari #ari-reponses{display:block;margin:0}
+#ari-bilan [hidden]{display:none!important}
+#ari-bilan .bilan-entete{text-align:center;margin:0 0 12px}
+#ari-bilan .bilan-entete h3{margin:0;color:#ffd54a;font:700 clamp(23px,3.8vh,34px)/1.15 Georgia,serif}
+#ari-bilan .bilan-entete p{font-size:clamp(12px,1.9vh,15px);margin:5px 0 0;line-height:1.3}
+#ari-bilan .bilan-grille{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:stretch;gap:12px}
+#ari-bilan .bilan-grille>.ari-fiche-heros,#ari-bilan .bilan-grille>.ari-radar{margin:0;min-width:0;padding:12px 9px}
+#ari-bilan .bilan-grille .ari-fiche-heros{grid-template-columns:minmax(0,105px) minmax(0,1fr);gap:8px;align-items:center}
+#ari-bilan .bilan-grille .ari-identite-heros .avatar-portrait{width:min(100%,92px);margin:6px auto}
+#ari-bilan .bilan-grille .ari-identite-heros .ari-surnom{font-size:17px}
+#ari-bilan .bilan-grille .ari-identite-heros p{font-size:11px;line-height:1.3;margin:3px 0}
+#ari-bilan .bilan-grille .ari-radar h4{font-size:clamp(16px,2.5vh,20px);margin:0}
+#ari-bilan .bilan-grille .ari-radar svg{width:100%;max-width:405px;margin:0 auto}
+#ari-bilan .bilan-grille .ari-radar-legende{font-size:11px;gap:4px 10px;margin:0}
+#ari-bilan .bilan-grille .ari-radar .ari-bilan-note{font-size:11px;line-height:1.25;margin:6px 0 0}
+#ari-bilan .bilan-niveaux{display:flex;flex-direction:column;justify-content:center;gap:6px;min-width:0}
+#ari-bilan .bilan-niveaux>h4{color:#ffd54a;font-size:17px;margin:0 0 3px;text-align:center}
+#ari-bilan .bilan-niveaux .ari-pouvoir{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;margin:0;padding:10px 9px;border-radius:8px}
+#ari-bilan .bilan-niveaux .ari-pouvoir h4,#ari-bilan .bilan-niveaux .ari-niveau{font-size:clamp(12px,1.9vh,15px);line-height:1.2;margin:0}
+#ari-bilan .bilan-niveaux .ari-niveau{text-align:right}
+#ari-bilan .bilan-niveaux .ari-pouvoir>p:not(.ari-niveau){display:none}
+#ari-bilan .bilan-actions{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+#ari-bilan .bilan-actions button,#ari-bilan .bilan-retour{width:auto;min-width:140px;margin:0;padding:10px 18px;font-size:15px;line-height:1.2}
+#ari-bilan .bilan-actions .bilan-academie{color:#f6dfa3;font-size:14px;text-decoration:none;padding:8px}
+#ari-bilan .bilan-session{font-size:11px;text-align:center;margin:8px 0 0;color:#cbd5e1}
+html:has(#epreuve-ari:not([hidden]) #ari-bilan[data-vue="parcours"]) body #epreuve-ari{max-width:920px;width:calc(100% - 24px);margin:12px auto;padding:clamp(12px,3vw,26px)}
+#ari-parcours .bilan-retour{display:block;margin:0 0 12px}
+@media(max-width:720px){
+ #ari-bilan .bilan-grille{grid-template-columns:1fr;gap:8px}
+ #ari-bilan .bilan-grille .ari-fiche-heros{grid-template-columns:minmax(0,85px) minmax(0,1fr);padding:7px;gap:6px}
+ #ari-bilan .bilan-grille .ari-identite-heros .avatar-portrait{width:min(100%,57px)}
+ #ari-bilan .bilan-grille .ari-radar svg{max-width:300px;max-height:210px}
+ #ari-bilan .bilan-niveaux{gap:4px}
+ #ari-bilan .bilan-niveaux .ari-pouvoir{padding:7px 8px}
+ #ari-bilan .bilan-niveaux>h4{font-size:15px}
+ #ari-bilan .bilan-entete{margin-bottom:8px}
+ #ari-bilan .bilan-actions{margin-top:8px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #ari-bilan .bilan-grille{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:8px}
+ #ari-bilan .bilan-grille .ari-fiche-heros{grid-template-columns:70px minmax(0,1fr);padding:6px}
+ #ari-bilan .bilan-grille .ari-identite-heros .avatar-portrait{width:55px}
+ #ari-bilan .bilan-grille .ari-radar svg{max-height:190px}
+ #ari-bilan .bilan-niveaux .ari-pouvoir{padding:6px}
+ #ari-bilan .bilan-niveaux{gap:4px}
+ #ari-bilan .bilan-entete,#ari-bilan .bilan-actions{margin:5px 0}
+}
+
 </style>
 </head>
 
@@ -1331,7 +1389,7 @@ document.getElementById("resultats")
       fermerAudioAri01();
       afficherBilanAri(dernierBilanAri);
     }
-    document.getElementById("ari-bilan")?.scrollIntoView({behavior:"smooth",block:"start"});
+    afficherVueBilanAri("resume");
   } else {
     document.getElementById("progression-message").textContent =
       "Tes résultats apparaîtront ici après ton test de positionnement.";
@@ -1342,7 +1400,7 @@ document.getElementById("missions")
 .addEventListener("click", function() {
   if (dernierBilanAri) {
     if(!document.getElementById("ari-parcours")){fermerAudioAri01();afficherBilanAri(dernierBilanAri);}
-    document.getElementById("ari-parcours")?.scrollIntoView({behavior:"smooth",block:"start"});
+    afficherVueBilanAri("parcours");
   } else {
     document.getElementById("progression-message").textContent =
       "Tes premières missions seront bientôt disponibles !";
@@ -2995,22 +3053,32 @@ function afficherBilanAri(bilan) {
     zone.replaceChildren();
     const racine=elementBilanAri("div","","ari-bilan");
     racine.id="ari-bilan";
-    racine.append(
-        elementBilanAri("h3","Ton bilan de positionnement"),
-        elementBilanAri("p","Ton potentiel est immense ! Ensemble, nous allons révéler tes pouvoirs."),
-        elementBilanAri("p","Les cinq pouvoirs ci-dessous concernent les bases du primaire. Ce premier bilan sera confirmé pendant l'entraînement.","ari-bilan-note")
-    );
-    racine.append(afficherFicheHerosAri(bilan.pouvoirs));
+    racine.dataset.vue="resume";
+    const resume=elementBilanAri("section","","bilan-resume");
+    const entete=elementBilanAri("header","","bilan-entete");
+    entete.append(elementBilanAri("h3","Épreuve terminée !"),elementBilanAri("p","Ton bilan de positionnement — à confirmer pendant l’entraînement."));
+    const grille=elementBilanAri("div","","bilan-grille");
+    grille.append(afficherFicheHerosAri(bilan.pouvoirs));
+    const niveaux=elementBilanAri("section","","bilan-niveaux");
+    niveaux.append(elementBilanAri("h4","Tes cinq pouvoirs"));
+    grille.append(niveaux);
+    resume.append(entete,grille);
     for(const p of bilan.pouvoirs) {
         const carte=elementBilanAri("article","","ari-pouvoir "+p.niveau);
         carte.append(elementBilanAri("h4",p.titre),
             elementBilanAri("p",niveauxAri[p.niveau],"ari-niveau"),
             elementBilanAri("p",p.niveau==="maitrise"?"Un défi pour confirmer et développer ton pouvoir.":p.niveau==="developpement"?"Un entraînement ciblé pour faire grandir ton pouvoir.":"Une occasion d'explorer et de révéler ce pouvoir."));
-        racine.append(carte);
+        niveaux.append(carte);
     }
+    const actions=elementBilanAri("div","","bilan-actions");
+    actions.append(boutonAri("Mon parcours personnalisé",()=>afficherVueBilanAri("parcours")));
+    if(window.self===window.top){const retour=elementBilanAri("a","‹ Académie","bilan-academie");retour.href="explorer-academie.html";actions.prepend(retour);}
+    resume.append(actions,elementBilanAri("p","Bilan disponible pendant ta session.","bilan-session"));
     const plan=elementBilanAri("section","","ari-plan");
+    plan.hidden=true;
     plan.id="ari-parcours";
-    plan.append(elementBilanAri("h3","Ton parcours personnalisé"),
+    const retourBilan=boutonAri("‹ Retour au bilan",()=>afficherVueBilanAri("resume"));retourBilan.className="bilan-retour";
+    plan.append(retourBilan,elementBilanAri("h3","Ton parcours personnalisé"),
         elementBilanAri("p","Voici les entraînements conseillés à partir de tes réponses. Le premier module d’Ari est disponible ; les autres ressources sont en préparation.","ari-bilan-note"));
     const recommandes=bilan.parcours.filter(r=>r.recommande);
     if(!recommandes.length) plan.append(elementBilanAri("p","Bravo ! Tes réponses montrent de bonnes bases. Tu peux te préparer aux défis de confirmation."));
@@ -3047,8 +3115,18 @@ function afficherBilanAri(bilan) {
         plan.append(carte);
     }
     plan.append(elementBilanAri("p","À la fin du chapitre, l'épreuve de maîtrise validera tes bases et tes nouveaux apprentissages."));
-    racine.append(plan,elementBilanAri("p","Ce bilan est disponible pendant ta session. L'enregistrement de la progression sur ton profil sera ajouté à une prochaine version.","ari-bilan-note"));
+    plan.append(elementBilanAri("p","Ce bilan est disponible pendant ta session. L'enregistrement de la progression sur ton profil sera ajouté à une prochaine version.","ari-bilan-note"));
+    racine.append(resume,plan);
     zone.append(racine);
+}
+function afficherVueBilanAri(vue="resume"){
+    const racine=document.getElementById("ari-bilan");
+    if(!racine)return;
+    const parcours=vue==="parcours";
+    racine.dataset.vue=parcours?"parcours":"resume";
+    racine.querySelector(".bilan-resume").hidden=parcours;
+    document.getElementById("ari-parcours").hidden=!parcours;
+    if(parcours)requestAnimationFrame(()=>document.getElementById("ari-parcours")?.scrollIntoView({block:"start",behavior:"auto"}));
 }
 
 /* Navigation dans l'épreuve d'Ari */
@@ -3203,12 +3281,12 @@ document.getElementById("ari-passer")
 /* Ajuster l'encadré à la hauteur disponible (y compris clavier mobile). */
 (()=>{
  const card=document.getElementById("epreuve-ari"),validate=document.getElementById("ari-valider");
- const active=()=>!card.hidden&&!validate.hidden&&!card.querySelector("#ari01-module");
+ const active=()=>!card.hidden&&(!validate.hidden||!!card.querySelector('#ari-bilan[data-vue="resume"]'))&&!card.querySelector("#ari01-module");
  let queued=false,wasActive=false;
  function fit(){
    queued=false;
    if(!active()){
-     if(wasActive){card.style.removeProperty("--test-scale");card.style.removeProperty("--test-center-x");card.style.removeProperty("--test-center-y");if(card.querySelector("#ari-bilan"))card.scrollIntoView({block:"start",behavior:"auto"});}
+     if(wasActive){card.style.removeProperty("--test-scale");card.style.removeProperty("--test-center-x");card.style.removeProperty("--test-center-y");if(card.querySelector('#ari-bilan[data-vue="parcours"]'))document.getElementById("ari-parcours")?.scrollIntoView({block:"start",behavior:"auto"});}
      wasActive=false;return;
    }
    wasActive=true;
@@ -3220,7 +3298,7 @@ document.getElementById("ari-passer")
  }
  function schedule(){if(!queued){queued=true;requestAnimationFrame(fit)}}
  new ResizeObserver(schedule).observe(card);
- new MutationObserver(schedule).observe(card,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["hidden"]});
+ new MutationObserver(schedule).observe(card,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["hidden","data-vue"]});
  window.addEventListener("resize",schedule);
  window.visualViewport?.addEventListener("resize",schedule);
  window.visualViewport?.addEventListener("scroll",schedule);
