@@ -1146,15 +1146,32 @@ const arenaScene=(()=>{
   const x=r.x,y=baseline-1; // feet remain on the floor plane while the body jumps
   g.save();floorPath();
   radialShadow(x+7+elevation*.18,y+3,Math.max(13,body*(.95+separation*1.9)),Math.max(3,body*.24+elevation*.06),.91*contact);
-  if(elevation<H*.07){radialShadow(x-body*.32,y,Math.max(6,body*.38),Math.max(2.5,body*.09),.98*contact);radialShadow(x+body*.32,y,Math.max(6,body*.38),Math.max(2.5,body*.09),.98*contact);}
+  
   // Cast the actual registered silhouette across the stones. No extra drawn character.
   const local=node.querySelector?.(node.dataset.renderer==="canvas"?".sprite-canvas":".sprite-raster");
   if(local&&(local.width||local.naturalWidth)&&(local.height||local.naturalHeight)){
    g.save();try{
-    g.globalAlpha=.59*(.55+.45*contact);g.filter="brightness(0) blur(0.9px)";
+    g.globalAlpha=.48*(.55+.45*contact);g.filter="brightness(0) blur(1.3px)";
     g.translate(x+elevation*.22,y);g.transform(.86,0,-.92,-.23,0,0);
     g.drawImage(local,-r.w/2,-r.h,r.w,r.h)
    }catch{}finally{g.restore()}
+  }
+  // Contact shadows from the actual lowest opaque pixels of the current pose.
+  if(elevation<H*.07){
+   let feet=[];
+   try{
+    if(local&&local.tagName==="CANVAS"){
+     const key=node.src||"",cache=node._footShadowCache;
+     if(cache&&cache.key===key){feet=cache.feet}else{
+      const w=local.width,h=local.height,d=local.getContext("2d").getImageData(0,0,w,h).data;
+      let low=-1;for(let j=h-1;j>=0&&low<0;j--)for(let i=0;i<w;i++)if(d[(j*w+i)*4+3]>170){low=j;break}
+      if(low>=0){let run=-1;for(let i=0;i<=w;i++){let opaque=false;if(i<w)for(let j=low;j>=Math.max(0,low-Math.ceil(h*.035));j--)if(d[(j*w+i)*4+3]>170){opaque=true;break}if(opaque&&run<0)run=i;if(!opaque&&run>=0){if(i-run>w*.018)feet.push([(i+run)/2/w,(i-run)/w,low/h]);run=-1}}}
+      node._footShadowCache={key,feet};
+     }
+    }
+   }catch{}
+   if(!feet.length)feet=[[.38,.13,1],[.62,.13,1]];
+   for(const [u,fw,v] of feet){const fx=x+(u-.5)*r.w,fy=r.y-(1-v)*r.h;radialShadow(fx,fy+1,Math.max(5,fw*r.w*.65),Math.max(2,H*.006),.99*contact);}
   }
   if(side==="mat"&&state.combo){let p=clamp(state.combo/5,0,1);pointGlow(x,y-3,body*(.7+1.5*p),Math.max(4,body*(.20+.25*p)),hero().color,.1+.45*p)}
   if(side==="robot"&&state.phase==="defense"){const c=clamp(1-(state.deadline-performance.now())/Math.max(1,state.duration),0,1);pointGlow(x,y,body*(.7+c),body*.24,"#ff513b",.1+.4*c)}
