@@ -40,6 +40,19 @@ button:focus-visible,a:focus-visible{outline:2px solid #fff3a9;outline-offset:3p
 }
 @media (orientation:landscape) and (max-height:450px){.fancy{font-size:10px;min-height:27px;padding:4px 7px}.name{font-size:11px;padding:4px 6px}.back{font-size:9px;padding:4px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Essai visuel : encadré de Mathéo uniquement. */
+.dialog[data-hero="mat"]{position:fixed;isolation:isolate;width:min(94vw,610px);padding:clamp(16px,4vw,30px);overflow:hidden;background:radial-gradient(ellipse at 87% 45%,#245e98,#101d35 73%);box-shadow:0 10px 60px #000,0 0 34px #4ba8ff30}
+.dialog[data-hero="mat"]::before{content:"";position:absolute;inset:0 0 0 42%;z-index:-1;background:url('MATHEO.WEBP.png') center 24%/cover no-repeat;mask-image:linear-gradient(90deg,transparent 0%,#000 29%);pointer-events:none}
+.dialog[data-hero="mat"]::after{content:"∞";position:absolute;right:5%;top:-12%;z-index:-1;font:bold clamp(90px,31vw,200px)/1 Georgia,serif;color:#80cbff40;text-shadow:0 0 24px #48adff;animation:mat-glow 3.5s ease-in-out infinite alternate;pointer-events:none}
+.dialog[data-hero="mat"] #modal-body{min-height:clamp(220px,42vw,270px);display:flex;flex-direction:column;justify-content:center;position:relative}
+.dialog[data-hero="mat"] #modal-body h2,.dialog[data-hero="mat"] #modal-body p{max-width:57%;text-shadow:0 2px 6px #051020,0 0 12px #051020}
+.dialog[data-hero="mat"] #modal-body p{font-size:clamp(13px,3.8vw,16px);line-height:1.55}
+.dialog[data-hero="mat"] #modal-body button{margin-top:auto;background:linear-gradient(145deg,#172943f5,#08152df5);font-weight:bold}
+.dialog[data-hero="mat"] .close{z-index:3}
+@keyframes mat-glow{from{opacity:.55}to{opacity:1}}
+@media(max-height:360px){.dialog[data-hero="mat"]{overflow:auto}.dialog[data-hero="mat"] #modal-body{min-height:0}}
+@media(prefers-reduced-motion:reduce){.dialog[data-hero="mat"]::after{animation:none}}
 </style></head>
 <body>
 <main class="stage" id="hall" aria-label="Grand hall de l’Académie MATHEMA">
@@ -63,9 +76,9 @@ const $=id=>document.getElementById(id),info=$("info"),modal=$("modal-body"),hal
 let loaded=false,loading=false,pending=null;
 const create=(tag,text)=>{const el=document.createElement(tag);if(text)el.textContent=text;return el};
 function actionButton(label,action){const b=create("button",label);b.type="button";b.addEventListener("click",action);return b}
-function title(t,color){modal.replaceChildren();let h=create("h2",t);h.id="modal-title";if(color)h.style.color=color;modal.append(h)}
+function title(t,color){delete info.dataset.hero;modal.replaceChildren();let h=create("h2",t);h.id="modal-title";if(color)h.style.color=color;modal.append(h)}
 function showDialog(){if(!info.open)info.showModal()}
-function showHero(key){const h=heroes[key];title(h.symbol+" "+h.name,h.color);modal.append(create("p",h.domain));if(key==="aria"){modal.append(create("p","Développe tes pouvoirs : découvre la différence entre un chiffre et un nombre. Le premier module de formation est accessible dans ton parcours après le test de positionnement."),actionButton("Accéder à ma formation",()=>openWorkspace("formation")))}else{modal.append(create("p","Les modules de ce domaine sont en préparation."),actionButton("Voir ma formation",showFormation))}showDialog()}
+function showHero(key){const h=heroes[key];title(h.symbol+" "+h.name,h.color);if(key==="mat")info.dataset.hero=key;modal.append(create("p",h.domain));if(key==="aria"){modal.append(create("p","Développe tes pouvoirs : découvre la différence entre un chiffre et un nombre. Le premier module de formation est accessible dans ton parcours après le test de positionnement."),actionButton("Accéder à ma formation",()=>openWorkspace("formation")))}else{modal.append(create("p","Les modules de ce domaine sont en préparation."),actionButton("Voir ma formation",showFormation))}showDialog()}
 function showFormation(){title("Ma formation");modal.append(create("p","Développe tes pouvoirs ! Choisis ton guide."));const grid=create("div");grid.className="choices";for(const [key,h] of Object.entries(heroes)){const b=actionButton(h.symbol+" "+h.name,()=>showHero(key));b.style.setProperty("--c",h.color);b.append(create("small",h.domain));grid.append(b)}modal.append(grid);showDialog()}
 function note(t){$("workspace-note").textContent=t}
 function scroll(el){if(!el)return;el.scrollIntoView({block:"start",behavior:"auto"});if(el.matches("button,input"))el.focus({preventScroll:true})}
