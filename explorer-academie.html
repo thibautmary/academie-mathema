@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Explorer l’Académie MATHEMA</title>
+<style>
+:root{color-scheme:dark;font-family:Georgia,'Times New Roman',serif;--gold:#efd28b;--navy:#101c35;--hall:url('hall-paysage.webp')}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101b30;color:var(--gold)}
+body{display:grid;place-items:center;min-height:100svh;min-height:100dvh}
+body::before{content:"";position:fixed;inset:-12px;background:var(--hall) center/cover no-repeat;filter:blur(10px) brightness(.66);pointer-events:none}
+.stage{position:relative;width:min(100vw,177.68dvh);height:min(100dvh,56.28vw);isolation:isolate;overflow:hidden;background:var(--hall) center/100% 100% no-repeat}
+.nav{position:absolute;top:4.4%;left:2%;right:2%;display:flex;justify-content:space-between;gap:12px;z-index:3}
+.nav-group{display:flex;gap:clamp(5px,1.3vw,22px)}
+.fancy,.name,.back,.dialog button,.workspace-bar a,.workspace-bar button{font:inherit;color:var(--gold);background:linear-gradient(145deg,#172943ed,#08152deb);border:1.5px solid #d5ab52;border-radius:9px;box-shadow:0 2px 6px #0008,inset 0 0 0 2px #cba14a22;text-shadow:0 1px 3px #000;cursor:pointer}
+.fancy{font-size:clamp(12px,1.45vw,24px);font-weight:bold;white-space:nowrap;min-height:36px;padding:clamp(6px,1vw,15px) clamp(9px,1.4vw,25px);display:flex;align-items:center;justify-content:center;gap:.45em}
+.fancy:hover,.fancy:focus-visible,.back:hover,.dialog button:hover{border-color:#ffe8a6;box-shadow:0 0 18px #f4c9688c}
+.fancy .ico{font-size:1.18em}
+.hero{--x:50%;--top:35%;--bottom:3.5%;--w:14%;position:absolute;left:var(--x);top:var(--top);bottom:var(--bottom);width:var(--w);transform:translateX(-50%);border:none;background:none;display:flex;align-items:flex-end;justify-content:center;color:var(--c);padding:0;cursor:pointer;z-index:2;isolation:isolate;font-family:inherit}
+.hero::before{content:"";position:absolute;inset:0 0 9%;border-radius:48%;opacity:0;background:radial-gradient(ellipse at center,transparent 58%,color-mix(in srgb,var(--c) 32%,transparent) 74%,transparent 90%);filter:blur(5px);pointer-events:none;transition:opacity .2s}
+.hero:hover::before,.hero:focus-visible::before{opacity:1}
+.hero:hover .name,.hero:focus-visible .name{border-color:var(--c);box-shadow:0 0 16px var(--c)}
+.name{display:inline-flex;justify-content:center;align-items:center;gap:.4em;min-width:88%;padding:clamp(4px,.45vw,9px) clamp(6px,1vw,16px);font-size:clamp(12px,1.55vw,25px);font-weight:bold;color:var(--c);white-space:nowrap;transition:box-shadow .2s;z-index:1}
+.mat{--x:16.5%;--c:#62b5ff}.ali{--x:32.8%;--c:#ff973c}.ana{--x:50%;--c:#8fdb58}.aria{--x:67.4%;--c:#ffd34f}.geo{--x:83.5%;--c:#e55c83}
+.back{position:absolute;left:1.1%;bottom:1.2%;font-family:system-ui,sans-serif;font-size:clamp(11px,.8vw,15px);padding:7px 10px;text-decoration:none;z-index:4}
+.dialog{width:min(92vw,510px);max-height:90dvh;overflow:auto;border:1px solid #d5ab52;background:linear-gradient(140deg,#172941,#0c172d);color:var(--gold);border-radius:14px;padding:clamp(16px,3vw,30px);box-shadow:0 10px 60px #000;line-height:1.45}
+.dialog::backdrop{background:#071021a8;backdrop-filter:blur(4px)}
+.dialog h2{margin:0 36px 12px 0;font-size:clamp(24px,4vw,32px)}.dialog p{margin:0 0 16px;color:#fff4db;font-family:system-ui,sans-serif}.dialog button{padding:10px 14px;min-height:42px;width:100%;font-size:17px}.dialog .close{position:absolute;right:10px;top:10px;width:34px;min-height:34px;padding:0}
+.choices{display:grid;gap:8px}.choices button{color:var(--c);text-align:left}.choices small{display:block;color:#f1e7d0;font-family:system-ui,sans-serif;font-size:12px;margin-top:3px}
+.workspace[hidden]{display:none!important}.workspace{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;background:#101b30;min-height:0}.workspace-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px;background:#0d192e;border-bottom:1px solid #d5ab52;font-family:system-ui,sans-serif}.workspace-bar button,.workspace-bar a{font-size:13px;padding:8px;text-decoration:none;flex:none}.workspace-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}.workspace-note{font:13px/1.3 system-ui,sans-serif;padding:7px 12px;margin:0;color:#f9e3ac;background:#26344a}.workspace-note:empty{display:none}.workspace iframe{width:100%;flex:1;min-height:0;border:0;background:#101b30}
+button:focus-visible,a:focus-visible{outline:2px solid #fff3a9;outline-offset:3px}
+@media (orientation:portrait){
+ :root{--hall:url('hall-portrait.webp')}
+ .stage{width:min(100vw,56.28dvh);height:min(100dvh,177.68vw)}
+ .nav{top:4%;left:5.7%;right:5.7%;display:grid;grid-template-columns:1fr 1fr;gap:clamp(5px,2vw,12px)}
+ .nav-group{display:contents}.fancy{white-space:normal;line-height:1.15;font-size:clamp(12px,3.8vw,23px);padding:clamp(7px,2vw,15px) 6px;min-height:clamp(42px,8dvh,74px);gap:.35em}
+ .nav-group:first-child .fancy:nth-child(1){grid-column:1;grid-row:1}.nav-group:first-child .fancy:nth-child(2){grid-column:2;grid-row:1}
+ .nav-group:last-child .fancy:nth-child(1){grid-column:1;grid-row:2}.nav-group:last-child .fancy:nth-child(2){grid-column:2;grid-row:2}
+ .hero{--top:38.5%;--bottom:37.2%;--w:25%}
+ .mat{--x:25.6%}.ali{--x:49.3%}.ana{--x:75.5%}
+ .aria{--x:34%;--top:63%;--bottom:4.3%;--w:34%}.geo{--x:68%;--top:63%;--bottom:4.3%;--w:34%}
+ .name{min-width:80%;font-size:clamp(12px,3.2vw,23px);padding:4px 8px}
+ .back{left:2%;bottom:.5%;font-size:10px;padding:5px 7px}
+}
+@media (orientation:landscape) and (max-height:450px){.fancy{font-size:10px;min-height:27px;padding:4px 7px}.name{font-size:11px;padding:4px 6px}.back{font-size:9px;padding:4px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body>
+<main class="stage" id="hall" aria-label="Grand hall de l’Académie MATHEMA">
+<nav class="nav" aria-label="Navigation principale">
+<div class="nav-group"><button class="fancy" data-action="test"><span aria-hidden="true" class="ico">✎</span>Test de positionnement</button><button class="fancy" data-action="formation"><span aria-hidden="true" class="ico">✦</span>Ma formation</button></div>
+<div class="nav-group"><button class="fancy" data-action="missions"><span aria-hidden="true" class="ico">◎</span>Mes missions</button><button class="fancy" data-action="progression"><span aria-hidden="true" class="ico">▥</span>Ma progression</button></div>
+</nav>
+<button class="hero mat" data-hero="mat" aria-label="Mathéo : logique et raisonnement"><span class="name">∞ Mathéo</span></button>
+<button class="hero ali" data-hero="ali" aria-label="Ali : algèbre"><span class="name">X Ali</span></button>
+<button class="hero ana" data-hero="ana" aria-label="Ana : statistiques, probabilités et proportionnalité"><span class="name">% Ana</span></button>
+<button class="hero aria" data-hero="aria" aria-label="Aria : arithmétique"><span class="name">Σ Aria</span></button>
+<button class="hero geo" data-hero="geo" aria-label="Géo : géométrie, grandeurs et mesures"><span class="name">△ Géo</span></button>
+<a class="back" href="apercu-accueil.html">‹ Accueil</a>
+</main>
+<dialog class="dialog" id="info" aria-labelledby="modal-title"><button class="close" type="button" aria-label="Fermer">×</button><div id="modal-body"></div></dialog>
+<section class="workspace" id="workspace" hidden aria-label="Espace personnel MATHEMA"><div class="workspace-bar"><button id="return-hall">‹ Hall</button><strong class="workspace-title" id="workspace-title"></strong><a id="open-full" href="index.html">Ouvrir en pleine page</a></div><p class="workspace-note" id="workspace-note" role="status"></p><iframe id="legacy" title="Espace personnel, cours et tests MATHEMA" allow="microphone; fullscreen"></iframe></section>
+<script>
+(()=>{"use strict";
+const heroes={mat:{name:"Mathéo",symbol:"∞",color:"#62b5ff",domain:"Logique et raisonnement"},ali:{name:"Ali",symbol:"X",color:"#ff973c",domain:"Algèbre"},ana:{name:"Ana",symbol:"%",color:"#8fdb58",domain:"Statistiques, probabilités et proportionnalité"},aria:{name:"Aria",symbol:"Σ",color:"#ffd34f",domain:"Arithmétique"},geo:{name:"Géo",symbol:"△",color:"#e55c83",domain:"Géométrie, grandeurs et mesures"}};
+const $=id=>document.getElementById(id),info=$("info"),modal=$("modal-body"),hall=$("hall"),workspace=$("workspace"),frame=$("legacy");
+let loaded=false,loading=false,pending=null;
+const create=(tag,text)=>{const el=document.createElement(tag);if(text)el.textContent=text;return el};
+function actionButton(label,action){const b=create("button",label);b.type="button";b.addEventListener("click",action);return b}
+function title(t,color){modal.replaceChildren();let h=create("h2",t);h.id="modal-title";if(color)h.style.color=color;modal.append(h)}
+function showDialog(){if(!info.open)info.showModal()}
+function showHero(key){const h=heroes[key];title(h.symbol+" "+h.name,h.color);modal.append(create("p",h.domain));if(key==="aria"){modal.append(create("p","Développe tes pouvoirs : découvre la différence entre un chiffre et un nombre. Le premier module de formation est accessible dans ton parcours après le test de positionnement."),actionButton("Accéder à ma formation",()=>openWorkspace("formation")))}else{modal.append(create("p","Les modules de ce domaine sont en préparation."),actionButton("Voir ma formation",showFormation))}showDialog()}
+function showFormation(){title("Ma formation");modal.append(create("p","Développe tes pouvoirs ! Choisis ton guide."));const grid=create("div");grid.className="choices";for(const [key,h] of Object.entries(heroes)){const b=actionButton(h.symbol+" "+h.name,()=>showHero(key));b.style.setProperty("--c",h.color);b.append(create("small",h.domain));grid.append(b)}modal.append(grid);showDialog()}
+function note(t){$("workspace-note").textContent=t}
+function scroll(el){if(!el)return;el.scrollIntoView({block:"start",behavior:"auto"});if(el.matches("button,input"))el.focus({preventScroll:true})}
+function navigate(action){if(!loaded)return;try{const d=frame.contentDocument;if(!d||!d.getElementById("commencer-ari")){note("Le site ne répond pas encore. Tu peux aussi l’ouvrir en pleine page.");return}let q=id=>d.getElementById(id);if(action==="test"||action==="formation"){
+ if(action==="formation"&&q("ari01-module")){scroll(q("ari01-module"));note("");return}
+ if(action==="formation"&&q("ari-parcours")){scroll(q("ari-parcours"));note("Choisis un entraînement dans ton parcours personnalisé.");return}
+ if(q("epreuve-ari")&&!q("epreuve-ari").hidden){scroll(q("epreuve-ari"));note(action==="formation"?"Termine ton test pour accéder à ton parcours.":"");return}
+ const b=q("commencer-ari");if(b&&!b.hidden){scroll(b);note(action==="formation"?"Commence ton test pour accéder à ta formation personnalisée.":"");return}
+ const form=q("accueil");const target=form&&!form.hidden?form:(q("avatar-profil")&&!q("avatar-profil").hidden?q("avatar-profil"):q("message"));scroll(target);note("Connecte-toi ou complète ton identité de héros pour retrouver ton parcours.");
+ }else{const b=q(action==="missions"?"missions":"resultats");if(b){b.click();const target=q(action==="missions"?"ari-parcours":"ari-bilan");scroll(target||b);note("")}}
+}catch(e){note("Ouvre l’espace personnel en pleine page si nécessaire.")}}
+function openWorkspace(action){if(info.open)info.close();pending=action;workspace.hidden=false;hall.inert=true;$("workspace-title").textContent=({test:"Test de positionnement",formation:"Ma formation",missions:"Mes missions",progression:"Ma progression"})[action];$("open-full").href=action==="missions"?"index.html#missions":action==="progression"?"index.html#resultats":"index.html";if(!loaded&&!loading){note("Chargement de ton espace personnel…");loading=true;frame.src="index.html"}else if(loaded){navigate(action)}$("return-hall").focus()}
+frame.addEventListener("load",()=>{if(!loading&&!loaded)return;loading=false;loaded=true;navigate(pending);if(pending==="test"||pending==="formation"){let wanted=pending;let ticks=0;const timer=setInterval(()=>{if(workspace.hidden||pending!==wanted||++ticks>16){clearInterval(timer);return}try{const q=frame.contentDocument.getElementById("commencer-ari");if(q&&!q.hidden){navigate(wanted);clearInterval(timer)}}catch(e){clearInterval(timer)}},500)}});
+$("return-hall").addEventListener("click",()=>{try{frame.contentWindow.fermerAudioAri01?.();frame.contentWindow.arreterVocalAri?.()}catch(e){}workspace.hidden=true;hall.inert=false;hall.querySelector("[data-action='"+pending+"']")?.focus()});
+info.querySelector(".close").addEventListener("click",()=>info.close());
+document.querySelectorAll("[data-action]").forEach(b=>b.addEventListener("click",()=>b.dataset.action==="formation"?showFormation():openWorkspace(b.dataset.action)));
+document.querySelectorAll("[data-hero]").forEach(b=>b.addEventListener("click",()=>showHero(b.dataset.hero)));
+})();
+</script></body></html>
