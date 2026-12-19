@@ -17,7 +17,7 @@ button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.
 .sprite{position:absolute;bottom:9%;height:67%;z-index:2;display:block;pointer-events:none;will-change:transform;transform-origin:center bottom}
 .mat{left:13%;width:33%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 7px 7px #0008);animation:idleMat 2.8s ease-in-out infinite}
 .robot{right:14%;width:26%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 7px 7px #0009);animation:idleBot 3.4s ease-in-out infinite}
-@keyframes idleMat{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-2px) scaleY(.991)}}@keyframes idleBot{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@keyframes idleMat{0%,100%{transform:none}}@keyframes idleBot{0%,100%{transform:none}}
 .sprite.mat.attack{animation:matAttack .58s ease both}.sprite.robot.attack{animation:botAttack .58s ease both}.sprite.hit{animation:hit .48s ease both}.sprite.defeat{animation:defeat .85s ease forwards}.sprite.win{animation:win .7s ease both}
 @keyframes matAttack{0%,100%{transform:translateX(0)}35%{transform:translateX(13%) rotate(3deg) scale(1.05)}}@keyframes botAttack{0%,100%{transform:translateX(0)}40%{transform:translateX(-13%) rotate(-4deg)}}@keyframes hit{0%,100%{transform:translateX(0)}20%{filter:brightness(2) drop-shadow(0 0 16px #fff);transform:translateX(5%)}45%{transform:translateX(-4%)}70%{transform:translateX(2%)}}@keyframes defeat{to{transform:rotate(15deg) translateY(25%);opacity:.25}}@keyframes win{50%{transform:translateY(-7%) scale(1.04)}}
 .shadow{position:absolute;width:26%;bottom:8%;height:3.8%;border-radius:50%;background:#0005;filter:blur(5px);z-index:1}.shadow.a{left:16%}.shadow.b{right:13%}
