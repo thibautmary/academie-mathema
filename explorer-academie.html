@@ -113,7 +113,7 @@ function note(t){$("workspace-note").textContent=t}
 function scroll(el){if(!el)return;el.scrollIntoView({block:"start",behavior:"auto"});if(el.matches("button,input"))el.focus({preventScroll:true})}
 function navigate(action){if(!loaded)return;try{const d=frame.contentDocument;if(!d||!d.getElementById("commencer-ari")){note("Le site ne répond pas encore. Tu peux aussi l’ouvrir en pleine page.");return}let q=id=>d.getElementById(id);if(action==="test"||action==="formation"){
  if(action==="formation"&&q("ari01-module")){scroll(q("ari01-module"));note("");return}
- if(action==="formation"&&q("ari-parcours")){scroll(q("ari-parcours"));note("Choisis un entraînement dans ton parcours personnalisé.");return}
+ if(action==="formation"&&q("ari-parcours")){frame.contentWindow.afficherVueBilanAri?.("parcours");scroll(q("ari-parcours"));note("Choisis un entraînement dans ton parcours personnalisé.");return}
  if(q("epreuve-ari")&&!q("epreuve-ari").hidden){scroll(q("epreuve-ari"));note(action==="formation"?"Termine ton test pour accéder à ton parcours.":"");return}
  const b=q("commencer-ari");if(b&&!b.hidden){scroll(b);note(action==="formation"?"Commence ton test pour accéder à ta formation personnalisée.":"");return}
  const form=q("accueil");const target=form&&!form.hidden?form:(q("avatar-profil")&&!q("avatar-profil").hidden?q("avatar-profil"):q("message"));scroll(target);note("Connecte-toi ou complète ton identité de héros pour retrouver ton parcours.");
