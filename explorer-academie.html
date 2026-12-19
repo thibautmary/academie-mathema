@@ -60,6 +60,28 @@ button:focus-visible,a:focus-visible{outline:2px solid #fff3a9;outline-offset:3p
 .dialog[data-hero="aria"]{--hero-portrait:url('ARI.WEBP.png');--hero-symbol:"Σ";--hero-glow:#786125;--hero-shadow:#ffd34f35;--hero-symbol-color:#ffdc7950;--hero-light:#ffd34f}
 .dialog[data-hero="geo"]{--hero-portrait:url('GEO.WEBP.png');--hero-symbol:"△";--hero-glow:#682b54;--hero-shadow:#e55c8335;--hero-symbol-color:#ff91b050;--hero-light:#e55c83}
 .dialog[data-hero="aria"] #modal-body button{margin-top:12px}
+
+/* Sélection des guides — Ma formation */
+.dialog[data-view="formation"]{width:min(94vw,1040px);padding:clamp(16px,3vw,30px);max-height:92dvh;background:radial-gradient(ellipse at 50% 0%,#233d60,#0c172d 70%);box-shadow:0 12px 60px #000}
+.dialog[data-view="formation"] .choices{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.dialog[data-view="formation"] .choices .guide-card{padding:0;display:flex;flex-direction:column;overflow:hidden;text-align:center;min-width:0;border-color:#c5a35b;background:linear-gradient(180deg,#193453,#0a172c);color:#e8d39a;transition:box-shadow .2s,border-color .2s}
+.guide-card .guide-portrait{height:clamp(115px,20vw,210px);width:100%;display:block;object-fit:cover;object-position:center 20%;background:#102039}
+.guide-card .guide-copy{display:flex;flex:1;flex-direction:column;width:100%;gap:5px;padding:12px 6px 15px;align-items:center}
+.guide-card .guide-name{font-weight:bold;font-size:clamp(16px,2.1vw,22px);color:#8ac8ff}
+.guide-card .guide-name b{color:var(--c);padding-right:4px}
+.dialog[data-view="formation"] .guide-card small{margin:0;line-height:1.35;font-size:12px;color:#fff4db;overflow-wrap:anywhere}
+.dialog[data-view="formation"] .guide-card:hover,.dialog[data-view="formation"] .guide-card:focus-visible{border-color:var(--c);box-shadow:0 0 16px color-mix(in srgb,var(--c) 50%,transparent)}
+@media(orientation:portrait),(max-width:760px){
+.dialog[data-view="formation"]{width:min(94vw,500px);padding:14px}
+.dialog[data-view="formation"] h2{margin-bottom:5px}
+.dialog[data-view="formation"] p{font-size:14px;margin-bottom:10px}
+.dialog[data-view="formation"] .choices{grid-template-columns:1fr;gap:7px}
+.dialog[data-view="formation"] .choices .guide-card{flex-direction:row;text-align:left;min-height:0}
+.guide-card .guide-portrait{width:clamp(64px,18vw,93px);height:clamp(54px,9dvh,82px);flex:none;object-position:center 22%}
+.guide-card .guide-copy{padding:6px 10px;justify-content:center;align-items:flex-start;gap:2px}
+.guide-card .guide-name{font-size:17px}
+}
+@media(orientation:landscape) and (max-height:450px){.guide-card .guide-portrait{height:100px}.guide-card .guide-copy{padding:7px 4px}.dialog[data-view="formation"] .guide-card small{font-size:10px}}
 </style></head>
 <body>
 <main class="stage" id="hall" aria-label="Grand hall de l’Académie MATHEMA">
@@ -83,10 +105,10 @@ const $=id=>document.getElementById(id),info=$("info"),modal=$("modal-body"),hal
 let loaded=false,loading=false,pending=null;
 const create=(tag,text)=>{const el=document.createElement(tag);if(text)el.textContent=text;return el};
 function actionButton(label,action){const b=create("button",label);b.type="button";b.addEventListener("click",action);return b}
-function title(t,color){delete info.dataset.hero;modal.replaceChildren();let h=create("h2",t);h.id="modal-title";if(color)h.style.color=color;modal.append(h)}
+function title(t,color){delete info.dataset.hero;delete info.dataset.view;modal.replaceChildren();let h=create("h2",t);h.id="modal-title";if(color)h.style.color=color;modal.append(h)}
 function showDialog(){if(!info.open)info.showModal()}
 function showHero(key){const h=heroes[key];title(h.symbol+" "+h.name,h.color);info.dataset.hero=key;modal.append(create("p",h.domain));if(key==="aria"){modal.append(create("p","Développe tes pouvoirs : découvre la différence entre un chiffre et un nombre. Le premier module de formation est accessible dans ton parcours après le test de positionnement."),actionButton("Accéder à ma formation",()=>openWorkspace("formation")))}else{modal.append(create("p","Les modules de ce domaine sont en préparation."),actionButton("Voir ma formation",showFormation))}showDialog()}
-function showFormation(){title("Ma formation");modal.append(create("p","Développe tes pouvoirs ! Choisis ton guide."));const grid=create("div");grid.className="choices";for(const [key,h] of Object.entries(heroes)){const b=actionButton(h.symbol+" "+h.name,()=>showHero(key));b.style.setProperty("--c",h.color);b.append(create("small",h.domain));grid.append(b)}modal.append(grid);showDialog()}
+function showFormation(){title("Ma formation");info.dataset.view="formation";modal.append(create("p","Développe tes pouvoirs ! Choisis ton guide."));const grid=create("div");grid.className="choices";const portraits={mat:"MATHEO.WEBP.png",ali:"ALI.WEBP.png",ana:"ANA.WEBP.png",aria:"ARI.WEBP.png",geo:"GEO.WEBP.png"};for(const [key,h] of Object.entries(heroes)){const b=actionButton("",()=>showHero(key));b.className="guide-card";b.style.setProperty("--c",h.color);const portrait=create("img");portrait.className="guide-portrait";portrait.src=portraits[key];portrait.alt="";const copy=create("span");copy.className="guide-copy";const name=create("span");name.className="guide-name";name.append(create("b",h.symbol),document.createTextNode(h.name));copy.append(name,create("small",h.domain));b.append(portrait,copy);grid.append(b)}modal.append(grid);showDialog()}
 function note(t){$("workspace-note").textContent=t}
 function scroll(el){if(!el)return;el.scrollIntoView({block:"start",behavior:"auto"});if(el.matches("button,input"))el.focus({preventScroll:true})}
 function navigate(action){if(!loaded)return;try{const d=frame.contentDocument;if(!d||!d.getElementById("commencer-ari")){note("Le site ne répond pas encore. Tu peux aussi l’ouvrir en pleine page.");return}let q=id=>d.getElementById(id);if(action==="test"||action==="formation"){
