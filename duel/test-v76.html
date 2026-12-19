@@ -1123,7 +1123,7 @@ const arenaScene=(()=>{
   if(w===W&&h===H)return true;W=w;H=h;
   const d=Math.min(1,window.devicePixelRatio||1);canvas.width=Math.round(W*d);canvas.height=Math.round(H*d);g.setTransform(d,0,0,d,0,0);
   scale=Math.max(W/sourceW,H/sourceH);ox=(W-sourceW*scale)/2;oy=(H-sourceH*scale)/2;
-  floor=arena3D.active()?H*(.43+3.8*1.35/14):Math.max(H*.69,Math.min(H*.84,map(.5,.78)[1]));world.style.setProperty("--floor-bottom",((H-floor)/H*100).toFixed(3)+"%");
+  floor=arena3D.active()?H*(.43+3.8*1.35/14):Math.max(H*.66,Math.min(H*.80,map(.5,.745)[1]));world.style.setProperty("--floor-bottom",((H-floor)/H*100).toFixed(3)+"%");
   const points=edge.map(([u,v])=>{const [x,y]=map(u,v);return x.toFixed(1)+"px "+y.toFixed(1)+"px"});
   if(front?.style)front.style.clipPath="polygon("+points.join(",")+")";
   return true;
@@ -2239,5 +2239,8 @@ $("ariaLessonNext").onclick=()=>{$("ariaLesson").hidden=true;guidedQuestion()};$
 
 /* Recentrage des visages dans les portraits */
 .arena .hud .hudportrait img{width:300%!important;height:365%!important;left:-100%!important;top:-42%!important;object-position:center top!important}
+
+/* Recentrage des combattants sur le plateau */
+.arena .sprite.mat:not(.poseRear):not(.poseFinisher){left:calc(32cqw - var(--floor-hero-half)*var(--hero-scale,1))!important}.arena .sprite.robot:not(.poseRear):not(.finisherHit){right:calc(35cqw - var(--floor-robot-half))!important}
 </style></body>
 </html>
