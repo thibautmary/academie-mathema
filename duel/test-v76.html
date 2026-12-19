@@ -1151,8 +1151,8 @@ const arenaScene=(()=>{
   const local=node.querySelector?.(node.dataset.renderer==="canvas"?".sprite-canvas":".sprite-raster");
   if(local&&(local.width||local.naturalWidth)&&(local.height||local.naturalHeight)){
    g.save();try{
-    g.globalAlpha=.78*(.55+.45*contact);g.filter="brightness(0) blur(0.35px)";
-    g.translate(x+elevation*.22,y);g.transform(.92,0,-1.15,-.13,0,0);
+    g.globalAlpha=.78*(.55+.45*contact);g.filter="brightness(0) blur(0.8px)";
+    g.translate(x+elevation*.22,y);g.transform(.92,0,-.8625,-.13,0,0);
     g.drawImage(local,-r.w/2,-r.h,r.w,r.h)
    }catch{}finally{g.restore()}
   }
@@ -1171,7 +1171,7 @@ const arenaScene=(()=>{
     }
    }catch{}
    if(!feet.length)feet=[[.38,.13,1],[.62,.13,1]];
-   for(const [u,fw,v] of feet){const fx=x+(u-.5)*r.w,fy=r.y-(1-v)*r.h;radialShadow(fx,fy+1,Math.max(5,fw*r.w*.65),Math.max(2,H*.006),.99*contact);}
+   for(const [u,fw,v] of feet){const fx=x+(u-.5)*r.w,fy=r.y-(1-v)*r.h;radialShadow(fx,fy,Math.max(5,fw*r.w*.76),Math.max(2,H*.009),.99*contact);}
   }
   if(side==="mat"&&state.combo){let p=clamp(state.combo/5,0,1);pointGlow(x,y-3,body*(.7+1.5*p),Math.max(4,body*(.20+.25*p)),hero().color,.1+.45*p)}
   if(side==="robot"&&state.phase==="defense"){const c=clamp(1-(state.deadline-performance.now())/Math.max(1,state.duration),0,1);pointGlow(x,y,body*(.7+c),body*.24,"#ff513b",.1+.4*c)}
