@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a1428">
-<title>MATHEMA – Duel V118</title>
+<title>MATHEMA – Duel V119</title>
 <style>
 :root{color-scheme:dark;--navy:#081224;--panel:#101e34;--gold:#e9bd67;--cream:#f6ead1;--blue:#35bbff;--red:#fa5e66;--muted:#9facbf}
 *{box-sizing:border-box}
@@ -1666,7 +1666,7 @@ const awakeningFX=(()=>{
  let raf=0,started=0,active=false;
  const duration=()=>selectedHero==="mat"?1850:2600;
  function stop(){if(raf)cancelAnimationFrame(raf);raf=0;canvas.hidden=true;active=false}
- function start(){
+ function start(protection=false,immediate=false){
   stop();if(!g)return;
   const h=hero(),id=selectedHero,sequence=id==="prof"?professor:[{...faces[id],until:1.01}];sequence.forEach(f=>image(f.sprite));
   if(id!=="mat"){for(const stage of ["guard","charge","cast"]){const key=id+":"+stage;if(!prepared.has(key)){const im=new Image();im.src=heroAssets[id][stage];prepared.set(key,im)}}}
@@ -1674,17 +1674,35 @@ const awakeningFX=(()=>{
   const clamp=v=>Math.max(0,Math.min(1,v));
   function frame(now){
    if(!active)return;
-   const t=clamp((now-started)/length),W=canvas.clientWidth,H=canvas.clientHeight,d=Math.min(devicePixelRatio||1,1.5);
+   const age=Math.max(0,now-started)/length,t=clamp(age),W=canvas.clientWidth,H=canvas.clientHeight,d=Math.min(devicePixelRatio||1,1.5);
    if(W&&H){
     const w=Math.round(W*d),hh=Math.round(H*d);
     if(canvas.width!==w||canvas.height!==hh){canvas.width=w;canvas.height=hh}
     g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);
+    if(id==="mat"&&protection){
+      // A shield remains live for the complete defence, not a timed cinematic.
+      const cr=canvas.getBoundingClientRect(),hr=Element.prototype.getBoundingClientRect.call(nodes.mat),world=$("fightWorld"),wr=world.getBoundingClientRect();
+      const ground=(wr.top+arenaScene.floorY()*wr.height/Math.max(1,world.clientHeight)-cr.top)*H/Math.max(1,cr.height);
+      let cx=(hr.left+hr.width*.5-cr.left)*W/Math.max(1,cr.width),r=Math.max(H*.19,hr.height*.52*H/Math.max(1,cr.height));
+      if(world.classList.contains("matheo-parade-active")){
+        // The paired climbing-free combat cels are painted in their own registered coordinate space.
+        const k=.78*Math.min(world.clientWidth/1280,world.clientHeight/720),x=(world.clientWidth-1280*k)*.5+410*k;
+        cx=(wr.left+x*wr.width/Math.max(1,world.clientWidth)-cr.left)*W/Math.max(1,cr.width);
+        r=334*.86*.64*k*wr.height/Math.max(1,world.clientHeight)*H/Math.max(1,cr.height);
+      }
+      paintMatheoSphere(g,cx,ground,r,reduced?1:age+(immediate?1:0),H);
+      raf=requestAnimationFrame(frame);return;
+    }
     if(id==="mat"&&state.phase!=="setup"){
-      // Use the physical position, not the internally mirrored combat reference.
+      // Ultimate: a concentrated charge in Mathéo's hands, not the defensive bubble.
       const cr=canvas.getBoundingClientRect(),hr=Element.prototype.getBoundingClientRect.call(nodes.mat);
-      const wr=$("fightWorld").getBoundingClientRect(),ground=(wr.top+arenaScene.floorY()*wr.height/Math.max(1,$("fightWorld").clientHeight)-cr.top)*H/Math.max(1,cr.height);
-      const cx=(hr.left+hr.width*.5-cr.left)*W/Math.max(1,cr.width),r=Math.max(H*.19,hr.height*.52*H/Math.max(1,cr.height));
-      paintMatheoSphere(g,cx,ground,r,reduced?1:t,H);
+      const cx=(hr.left+hr.width*.5-cr.left)*W/Math.max(1,cr.width),cy=(hr.top+hr.height*.48-cr.top)*H/Math.max(1,cr.height),r=hr.height*.15*H/Math.max(1,cr.height);
+      const bot=Element.prototype.getBoundingClientRect.call(nodes.robot),dir=bot.left+bot.width*.5>=hr.left+hr.width*.5?1:-1,power=.22+.78*t;
+      for(const [dx,dy] of [[.06,-.07],[.16,.025]]){
+        const x=cx+dir*dx*hr.width*W/Math.max(1,cr.width),y=cy+dy*hr.height*H/Math.max(1,cr.height);
+        let q=g.createRadialGradient(x,y,0,x,y,Math.max(1,r*power));q.addColorStop(0,"#e8ffffed");q.addColorStop(.24,"#7bdcffbb");q.addColorStop(.65,"#167dff55");q.addColorStop(1,"#167dff00");
+        g.fillStyle=q;g.fillRect(x-r,y-r,2*r,2*r);
+      }
       if(t<1)raf=requestAnimationFrame(frame);else stop();return;
     }
     if(id==="mat"&&cinematicArt.complete&&cinematicArt.naturalWidth){
@@ -1858,7 +1876,7 @@ function nextQuestion(){
  $("hintBtn").hidden=round!==0;$("hintText").hidden=true;$("answer").value="";
  showCalc(state.question,defending?"guard":"normal",defending);
  $("controls").classList.toggle("defending",defending);
- if(defending){closeDefense();setRobot(defensePrepPose());nodes.shield.className="shield";$("robotCharge").hidden=false;}
+ if(defending){closeDefense();setRobot(defensePrepPose());nodes.shield.className="shield";$("robotCharge").hidden=false;if(selectedHero==="mat")awakeningFX.start(true);}
  controls(true);stats();feedback(round===0?"Prends ton temps. Une astuce est disponible.":"Réussis cinq calculs !");
  state.duration=durations[round];if(state.timed){if(count===0&&budget<=0)budget=state.duration;state.deadline=performance.now()+budget;tick();if(canAnswer())timer=setInterval(tick,80)}else{$("clock").textContent="∞";$("timerfill").style.width="100%"}focus();
 }
@@ -2104,6 +2122,7 @@ let defenseTurn=0;
 function closeDefense(){nodes.robot.classList.add("close-defense");nodes.robot.style.setProperty("--defense-travel","1");nodes.robot.style.setProperty("--punch-lean","0")}
 function animateCounter(block,damage){
  clearFX();closeDefense();const kind=defenseTurn++%(selectedHero==="mat"?7:3);
+ if(selectedHero==="mat"){awakeningFX.start(true,true);chainTimers.push(setTimeout(()=>awakeningFX.stop(),block?1490:[300,350,420,420,420,440,400][kind]))}
   // V71: esquive puis riposte visuelle, sans modifier les règles de dégâts.
   if(selectedHero==="mat"&&kind===6){
    posePlayer.play("robot",block?[[0,"robotGuard"],[130,"robotWind"],[270,"robotMid"],[400,"robotPunch"],[570,"robotRecover"],[820,"robotRecoil"],[980,"robotSlide"],[1150,"robotRecover"],[1450,"robotGuard"]]:[[0,"robotWind"],[270,"robotMid"],[400,"robotPunch"],[700,"robotRecover"],[1000,"robotGuard"]],"robotGuard");
@@ -2210,7 +2229,7 @@ function respond(value,expired=false){
 
 function startDefense(){
  clearInterval(timer);timer=null;state.phase="defense";state.guardStreak=0;state.defenseTotal++;state.duration=[18000,15000,12000][state.level-1];state.deadline=performance.now()+state.duration;state.sequence=trio(state.level===3?2:1).slice(0,2);
- clearFX();setPose("guard");setRobot("robotWind");nodes.robot.classList.add("charging");nodes.shield.className="shield charging";nodes.shield.style.setProperty("--shield-progress","0");$("robotCharge").hidden=false;showTag("CHARGE TON BOUCLIER","guard");defenseQuestion("Deux bonnes réponses de suite avant 100 % !");controls(true);stats();tick();timer=setInterval(tick,80)
+ clearFX();setPose("guard");setRobot("robotWind");nodes.robot.classList.add("charging");nodes.shield.className=selectedHero==="mat"?"shield":"shield charging";if(selectedHero==="mat")awakeningFX.start(true);nodes.shield.style.setProperty("--shield-progress","0");$("robotCharge").hidden=false;showTag("CHARGE TON BOUCLIER","guard");defenseQuestion("Deux bonnes réponses de suite avant 100 % !");controls(true);stats();tick();timer=setInterval(tick,80)
 }
 function defenseQuestion(msg,kind=""){
  state.defenseQuestion=state.sequence[state.guardStreak];showCalc(state.defenseQuestion,"guard",true);$("questionLabel").textContent="Défense";$("question").textContent="Protège-toi !";$("answer").value="";showDefense(true);renderSequence();nodes.shield.style.setProperty("--shield-progress",String(state.guardStreak/2));feedback(msg,kind);focus()
@@ -2234,7 +2253,7 @@ function startCinematic(){
 }
 function cinemaBase(){clearFX();nodes.arena.dataset.cinematic="1";}
 function cinematicStage(message){
- state.phase="cinematic";cinemaBase();const q=state.sequence[state.step];
+ state.phase="cinematic";cinemaBase();const q=state.sequence[state.step];if(selectedHero==="mat"&&state.step<2)awakeningFX.start(true);
  if(state.step===0){setPose("guard");setRobot("robotPunch");posePlayer.threat("punch");nodes.robot.classList.add("posePunch");showCalc(q,"punch",true);showTag("PARE LE POING","warn")}
  else if(state.step===1){setPose("guard");setRobot("robotKick");posePlayer.threat("kick");nodes.robot.classList.add("poseKick");showCalc(q,"kick",true);showTag("ESQUIVE LE COUP DE PIED","warn")}
  else{setPose("guard");setRobot("robotGuard");showCalc(q,"back");showTag("LIBÈRE TON POUVOIR !")}
@@ -2473,5 +2492,5 @@ $("ariaLessonNext").onclick=()=>{$("ariaLesson").hidden=true;guidedQuestion()};$
 .arena .floatingcalc .calc-choices{gap:6px}.arena .floatingcalc .calc-choices button{flex:0 1 72px;max-width:72px;padding:4px 7px;min-height:0;font-size:clamp(12px,1.8vw,19px);line-height:1.15}.arena .floatingcalc{padding-bottom:7px}
 
 .arena-fullscreen{position:absolute;z-index:30;right:12px;bottom:12px;padding:7px 10px;background:#081525e8;color:#fff4d4;border:1px solid #c6a567;border-radius:5px;font-size:12px;cursor:pointer}.arena:fullscreen{width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;min-height:0!important;margin:0!important;border:0!important;border-radius:0!important;background-color:#080d16}.arena:fullscreen .floatingcalc{bottom:3%!important;width:min(420px,65%)}.arena-voice{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;color:#d9e8f7;font-size:11px;font-weight:500;line-height:1.2;text-shadow:none;white-space:normal}.arena-voice input{width:13px;height:13px;accent-color:#36a9ff;margin:0}.arena-voice small{flex-basis:100%;font-size:10px;color:#d7e8ff}.arena-voice small:empty{display:none}
-</style><script>document.getElementById("arenaFullscreen").addEventListener("click",async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.getElementById("arena").requestFullscreen()}catch(e){alert("Plein écran indisponible. Essaie F11.")}});document.addEventListener("fullscreenchange",()=>{document.getElementById("arenaFullscreen").textContent=document.fullscreenElement?"⛶ Quitter":"⛶ Plein écran";window.dispatchEvent(new Event("resize"))});</script><script>document.querySelectorAll("#team102 button").forEach(b=>b.addEventListener("click",()=>document.getElementById("team102").classList.add("chosen")));new MutationObserver(()=>{if(!document.getElementById("setup").hidden)document.getElementById("team102").classList.remove("chosen")}).observe(document.getElementById("setup"),{attributes:true,attributeFilter:["hidden"]});</script><script>(()=>{const d=document.getElementById("drawer106"),o=document.getElementById("options106"),extra=document.getElementById("extra106");const toggle=v=>{d.hidden=!v;o.setAttribute("aria-expanded",String(v))};o.onclick=()=>toggle(d.hidden);document.getElementById("close106").onclick=()=>toggle(false);document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!d.hidden)toggle(false)});for(const id of ["previewPower","guidedStart","guidedBtn"]){const b=document.getElementById(id);if(b)extra.append(b)}const actions=document.getElementById("actions99");for(const b of [...actions.querySelectorAll("button:not(#start)")])extra.append(b);for(const id of ["sound","view3d"]){const b=document.getElementById(id);if(b){const c=document.createElement("button");c.type="button";c.className="secondary wide";c.textContent=b.textContent;c.onclick=()=>{b.click();c.textContent=b.textContent};extra.append(c)}}const a=document.createElement("a");a.href="../apercu-accueil.html";a.className="secondary wide";a.textContent="← Académie";extra.append(a);document.getElementById("start").addEventListener("click",()=>{if(!document.getElementById("setup").hidden&&document.getElementById("tableError").textContent)toggle(true)});new MutationObserver(()=>{if(document.getElementById("setup").hidden)toggle(false)}).observe(document.getElementById("setup"),{attributes:true,attributeFilter:["hidden"]})})();</script><script src="assets/rafale-v108.js"></script><script src="assets/combo-v117.js"></script><script src="assets/combo-side-v115.js"></script><script src="assets/parade-game-v118.js"></script></body>
+</style><script>document.getElementById("arenaFullscreen").addEventListener("click",async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.getElementById("arena").requestFullscreen()}catch(e){alert("Plein écran indisponible. Essaie F11.")}});document.addEventListener("fullscreenchange",()=>{document.getElementById("arenaFullscreen").textContent=document.fullscreenElement?"⛶ Quitter":"⛶ Plein écran";window.dispatchEvent(new Event("resize"))});</script><script>document.querySelectorAll("#team102 button").forEach(b=>b.addEventListener("click",()=>document.getElementById("team102").classList.add("chosen")));new MutationObserver(()=>{if(!document.getElementById("setup").hidden)document.getElementById("team102").classList.remove("chosen")}).observe(document.getElementById("setup"),{attributes:true,attributeFilter:["hidden"]});</script><script>(()=>{const d=document.getElementById("drawer106"),o=document.getElementById("options106"),extra=document.getElementById("extra106");const toggle=v=>{d.hidden=!v;o.setAttribute("aria-expanded",String(v))};o.onclick=()=>toggle(d.hidden);document.getElementById("close106").onclick=()=>toggle(false);document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!d.hidden)toggle(false)});for(const id of ["previewPower","guidedStart","guidedBtn"]){const b=document.getElementById(id);if(b)extra.append(b)}const actions=document.getElementById("actions99");for(const b of [...actions.querySelectorAll("button:not(#start)")])extra.append(b);for(const id of ["sound","view3d"]){const b=document.getElementById(id);if(b){const c=document.createElement("button");c.type="button";c.className="secondary wide";c.textContent=b.textContent;c.onclick=()=>{b.click();c.textContent=b.textContent};extra.append(c)}}const a=document.createElement("a");a.href="../apercu-accueil.html";a.className="secondary wide";a.textContent="← Académie";extra.append(a);document.getElementById("start").addEventListener("click",()=>{if(!document.getElementById("setup").hidden&&document.getElementById("tableError").textContent)toggle(true)});new MutationObserver(()=>{if(document.getElementById("setup").hidden)toggle(false)}).observe(document.getElementById("setup"),{attributes:true,attributeFilter:["hidden"]})})();</script><script src="assets/rafale-v108.js"></script><script src="assets/combo-v117.js"></script><script src="assets/combo-side-v115.js"></script><script src="assets/parade-game-v119.js"></script></body>
 </html>
