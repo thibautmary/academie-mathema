@@ -2417,6 +2417,9 @@ body.lab-rafale .sprite.mat.airBarrage{animation-duration:var(--lab-air-duration
 .lab-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:5px 0}.lab-title{font-size:clamp(16px,2.4vw,25px);font-weight:850;letter-spacing:.02em;color:#eacb87}.lab-back{color:#dbe4f3;text-decoration:none;font-size:13px;border:1px solid #5b6270;padding:8px 12px;border-radius:7px;white-space:nowrap}
 .lab-controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;background:#111c2c;border:1px solid #635437;border-radius:10px;padding:10px}.lab-play{background:linear-gradient(180deg,#74e5ff,#208edc);color:#061e30;padding:10px 24px;border:1px solid #b9f4ff;border-radius:7px;font-size:16px;font-weight:900;box-shadow:0 0 16px #2ea9ff35;cursor:pointer}.lab-controls select,.lab-controls button.lab-muted{background:#1b2c41;color:#faf0db;border:1px solid #88724c;border-radius:6px;padding:10px;cursor:pointer}.lab-controls label{font-size:13px;color:#dfc994;display:flex;align-items:center;gap:6px}.lab-status{min-width:145px;color:#b1d5e6;font-size:12px;text-align:center}.lab-controls button:disabled,.lab-controls select:disabled{opacity:.5;cursor:default}
 @media(max-width:600px){body.lab-rafale .wrap{width:100%;padding:5px!important}.lab-controls{padding:7px;gap:6px}.lab-play{padding:8px 14px;font-size:14px}.lab-status{min-width:auto}.lab-top{padding:2px}.lab-back{padding:5px 8px}}
+
+.lab-question{position:absolute;z-index:30;bottom:2%;left:50%;transform:translateX(-50%);width:min(92%,365px);padding:10px 18px 8px;text-align:center;background:linear-gradient(145deg,#102338f5,#080e18fa);border:1px solid #d6b66e;border-radius:12px;box-shadow:0 6px 24px #0008,0 0 15px #60d9ff33;color:#fff4d8}
+.lab-question[hidden]{display:none!important}.lab-question strong{display:block;font-size:clamp(20px,4vw,36px);line-height:1.15;letter-spacing:.03em;margin:0 0 8px}.lab-question-choices{display:flex;gap:8px;justify-content:center}.lab-question-choices button{flex:1;background:linear-gradient(#174467,#091c33);border:1px solid #52ceff;border-radius:7px;padding:8px 10px;color:white;font-size:clamp(16px,2.4vw,22px);font-weight:bold;cursor:pointer}.lab-question-choices button:disabled{opacity:.5;cursor:default}.lab-question-choices button.correct{border-color:#86f7b3;background:#165736;opacity:1}.lab-question-choices button.incorrect{border-color:#ef8c81;background:#622e30;opacity:.65}.lab-question-message{display:block;font-size:12px;color:#e8c993;min-height:16px;margin-top:5px}
 </style>
 <script>
 (()=>{
@@ -2435,7 +2438,18 @@ body.lab-rafale .sprite.mat.airBarrage{animation-duration:var(--lab-air-duration
  const top=document.createElement('header');top.className='lab-top';top.innerHTML='<div class="lab-title">Atelier · Combo de Mathéo</div><a class="lab-back" href="test-v107.html">Retour au duel</a>';wrap.prepend(top);
  const panel=document.createElement('section');panel.className='lab-controls';panel.setAttribute('aria-label','Contrôles de l’animation');panel.innerHTML='<button class="lab-play" type="button" id="labPlay">▶ Rafale seule</button><button class="lab-play" type="button" id="labFull">▶ Combo complet</button><button class="lab-muted" type="button" id="labSuite">Tester la suite</button><label>Vitesse <select id="labSpeed"><option value="cinema" selected>Cinématique (0,25 → 1 → 0,5)</option><option value="1">Normale (×1)</option><option value="0.5">Ralenti (×0,5)</option><option value="0.25">Très lent (×0,25)</option></select></label><button class="lab-muted" type="button" id="labSound" aria-pressed="false">Son désactivé</button><span class="lab-status" id="labStatus" role="status">Prêt à tester</span>';wrap.append(panel);
  window.guidedMode=false;selectHero('mat');resetState('lab-ready');$("setup").hidden=true;$("end").hidden=true;controls(false);soundOn=false;musicFX.stop();state.combo=0;stats();arenaScene.relayout();
- const play=$("labPlay"),full=$("labFull"),suite=$("labSuite"),speed=$("labSpeed"),status=$("labStatus"),soundButton=$("labSound");let busy=false;
+ const play=$("labPlay"),full=$("labFull"),suite=$("labSuite"),speed=$("labSpeed"),status=$("labStatus"),soundButton=$("labSound");let busy=false, awaitingCalc=false;
+ const calc=document.createElement('section');calc.className='lab-question';calc.hidden=true;calc.setAttribute('aria-label','Calcul mental avant le combo');calc.innerHTML='<strong id="labQuestionText"></strong><div class="lab-question-choices" id="labQuestionChoices"></div><small class="lab-question-message" id="labQuestionMessage" role="status"></small>';$( "fightWorld").append(calc);
+ function askComboQuestion(){
+  setProfile('1');awaitingCalc=true;state.phase='lab-waiting';status.textContent='À toi de jouer !';
+  const a=2+Math.floor(Math.random()*8),b=2+Math.floor(Math.random()*8),answer=a*b;
+  const values=[answer,answer+a,answer-a];for(let i=values.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[values[i],values[j]]=[values[j],values[i]]}
+  $('labQuestionText').textContent=a+' × '+b+' = ?';$('labQuestionMessage').textContent='';const choices=$('labQuestionChoices');choices.replaceChildren();
+  for(const value of values){const btn=document.createElement('button');btn.type='button';btn.textContent=String(value);btn.onclick=()=>{if(!awaitingCalc)return;if(value!==answer){btn.classList.add('incorrect');btn.disabled=true;$('labQuestionMessage').textContent='Réessaie !';return}
+   awaitingCalc=false;btn.classList.add('correct');for(const el of choices.children)el.disabled=true;$('labQuestionMessage').textContent='Bien joué !';nativeTimeout(()=>{calc.hidden=true;launchSuite(true)},350);
+  };choices.append(btn)}
+  calc.hidden=false;
+ }
  soundButton.onclick=()=>{soundOn=!soundOn;soundButton.setAttribute('aria-pressed',String(soundOn));soundButton.textContent=soundOn?'Son activé':'Son désactivé';if(soundOn)audioFX.open()};
  speed.onchange=()=>{if(!busy)setProfile('1')};
  function lock(on){busy=on;play.disabled=full.disabled=suite.disabled=speed.disabled=on}
@@ -2446,7 +2460,7 @@ body.lab-rafale .sprite.mat.airBarrage{animation-duration:var(--lab-air-duration
   nativeTimeout(()=>{if(busy)status.textContent='Rafale'+(chosen==='cinema'?' ×1':'')},realFor(405));
   nativeTimeout(()=>{if(busy)status.textContent='Descente'+(chosen==='cinema'?' ×0,5':'')},realFor(1065));
   nativeTimeout(()=>{if(busy)status.textContent='Réception · poing au sol'},realFor(1360));
-  nativeTimeout(()=>{state.phase='lab-ready';cancelTimers();state.combo=0;if(withSuite){launchSuite(true);return}complete(true)},realFor(1800));
+  nativeTimeout(()=>{state.phase='lab-ready';cancelTimers();state.combo=0;if(withSuite){askComboQuestion();return}complete(true)},realFor(1800));
  }
 
  play.onclick=()=>launch(false);full.onclick=()=>launch(true);suite.onclick=()=>launchSuite(false);
