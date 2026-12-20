@@ -107,12 +107,20 @@ const create=(tag,text)=>{const el=document.createElement(tag);if(text)el.textCo
 function actionButton(label,action){const b=create("button",label);b.type="button";b.addEventListener("click",action);return b}
 function title(t,color){delete info.dataset.hero;delete info.dataset.view;modal.replaceChildren();let h=create("h2",t);h.id="modal-title";if(color)h.style.color=color;modal.append(h)}
 function showDialog(){if(!info.open)info.showModal()}
-function showHero(key){const h=heroes[key];title(h.symbol+" "+h.name,h.color);info.dataset.hero=key;modal.append(create("p",h.domain));if(key==="aria"){modal.append(create("p","Développe tes pouvoirs : découvre la différence entre un chiffre et un nombre. Le premier module de formation est accessible dans ton parcours après le test de positionnement."),actionButton("Accéder à ma formation",()=>{location.href="formation-aria.html"}))}else{modal.append(create("p","Les modules de ce domaine sont en préparation."),actionButton("Accéder à ma formation",()=>{location.href="formation-"+(key==="mat"?"matheo":key)+".html"}))}showDialog()}
+function showHero(key){const h=heroes[key];title(h.symbol+" "+h.name,h.color);info.dataset.hero=key;modal.append(create("p",h.domain));if(key==="aria"){modal.append(create("p","Développe tes pouvoirs : découvre la différence entre un chiffre et un nombre. Le premier module de formation est accessible directement, sans test de positionnement."),actionButton("Accéder à ma formation",()=>{location.href="formation-aria.html"}))}else{modal.append(create("p","Les modules de ce domaine sont en préparation."),actionButton("Accéder à ma formation",()=>{location.href="formation-"+(key==="mat"?"matheo":key)+".html"}))}showDialog()}
 function showFormation(){title("Ma formation");info.dataset.view="formation";modal.append(create("p","Développe tes pouvoirs ! Choisis ton guide."));const grid=create("div");grid.className="choices";const portraits={mat:"MATHEO.WEBP.png",ali:"ALI.WEBP.png",ana:"ANA.WEBP.png",aria:"ARI.WEBP.png",geo:"GEO.WEBP.png"};for(const [key,h] of Object.entries(heroes)){const b=actionButton("",()=>showHero(key));b.className="guide-card";b.style.setProperty("--c",h.color);const portrait=create("img");portrait.className="guide-portrait";portrait.src=portraits[key];portrait.alt="";const copy=create("span");copy.className="guide-copy";const name=create("span");name.className="guide-name";name.append(create("b",h.symbol),document.createTextNode(h.name));copy.append(name,create("small",h.domain));b.append(portrait,copy);grid.append(b)}modal.append(grid);showDialog()}
 function note(t){$("workspace-note").textContent=t}
 function scroll(el){if(!el)return;el.scrollIntoView({block:"start",behavior:"auto"});if(el.matches("button,input"))el.focus({preventScroll:true})}
 function navigate(action){if(!loaded)return;try{const d=frame.contentDocument;if(!d||!d.getElementById("commencer-ari")){note("Le site ne répond pas encore. Tu peux aussi l’ouvrir en pleine page.");return}let q=id=>d.getElementById(id);if(action==="test"||action==="formation"){
- if(action==="formation"&&q("ari01-module")){scroll(q("ari01-module"));note("");return}
+ if(action==="formation"&&!q("ari01-module")){
+ const w=frame.contentWindow;
+ if(typeof w.ouvrirModuleAri01!=="function"){note("Le cours est en cours de chargement.");return}
+ const card=q("epreuve-ari");card.hidden=false;
+ q("ari-valider").hidden=true;q("ari-passer").hidden=true;
+ const style=d.createElement("style");style.textContent='html:has(#ari01-module) body > main > :not(:has(#epreuve-ari)),html:has(#ari01-module) body > main > .panel:has(#epreuve-ari) > :not(#epreuve-ari),html:has(#ari01-module) #epreuve-ari > :not(#ari-reponses){display:none!important}';d.head.append(style);
+ w.ouvrirModuleAri01(()=>{location.href="formation-aria.html"});scroll(q("ari01-module"));note("");return
+ }
+ if(action==="test"&&q("ari01-module")){frame.src="index.html";return} if(action==="formation"&&q("ari01-module")){scroll(q("ari01-module"));note("");return}
  if(action==="formation"&&q("ari-parcours")){frame.contentWindow.afficherVueBilanAri?.("parcours");scroll(q("ari-parcours"));note("Choisis un entraînement dans ton parcours personnalisé.");return}
  if(q("epreuve-ari")&&!q("epreuve-ari").hidden){scroll(q("epreuve-ari"));note(action==="formation"?"Termine ton test pour accéder à ton parcours.":"");return}
  const b=q("commencer-ari");if(b&&!b.hidden){scroll(b);note(action==="formation"?"Commence ton test pour accéder à ta formation personnalisée.":"");return}
