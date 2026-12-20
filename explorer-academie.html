@@ -192,8 +192,8 @@ function showFormation(){title("Ma formation");info.dataset.view="formation";mod
 function refreshTestProgress(){
  try{
   const d=frame.contentDocument, logout=d?.getElementById("deconnexion");
-  if(logout?.hidden)completedTestOne=false;
-  else if(d?.getElementById("ari-bilan"))completedTestOne=true;
+  if(d?.getElementById("ari-bilan"))completedTestOne=true;
+  else if(logout?.hidden && d?.documentElement?.dataset.ariTestMode!=="guest")completedTestOne=false;
  }catch(e){}
  $("test-one-status").textContent=completedTestOne?"Terminé · Bilan ›":"Commencer ›";
  $("test-two-status").textContent=completedTestOne?"À venir":"🔒 Verrouillé";
@@ -216,7 +216,16 @@ function observeTestProgress(){
 }
 function note(t){$("workspace-note").textContent=t}
 function scroll(el){if(!el)return;el.scrollIntoView({block:"start",behavior:"auto"});if(el.matches("button,input"))el.focus({preventScroll:true})}
-function navigate(action){if(!loaded)return;try{const d=frame.contentDocument;if(!d||!d.getElementById("commencer-ari")){note("Le site ne répond pas encore. Tu peux aussi l’ouvrir en pleine page.");return}let q=id=>d.getElementById(id);if(action==="test"||action==="formation"){
+const directTestUrl="index.html?test=aria-1";
+function loadDirectTest(){loaded=false;loading=true;note("");frame.src=directTestUrl}
+function navigate(action){if(!loaded)return;try{const d=frame.contentDocument;if(!d||!d.getElementById("commencer-ari")){note("Le site ne répond pas encore. Tu peux aussi l’ouvrir en pleine page.");return}let q=id=>d.getElementById(id);
+ if(action==="test"){
+   if(q("ari01-module")){loadDirectTest();return}
+   if(q("epreuve-ari")&&!q("epreuve-ari").hidden){note("");return}
+   if(new URL(d.URL).searchParams.get("test")!=="aria-1"){loadDirectTest();return}
+   note("");return;
+ }
+ if(action==="formation"){
  if(action==="formation"&&!q("ari01-module")){
  const w=frame.contentWindow;
  if(typeof w.ouvrirModuleAri01!=="function"){note("Le cours est en cours de chargement.");return}
@@ -225,15 +234,15 @@ function navigate(action){if(!loaded)return;try{const d=frame.contentDocument;if
  const style=d.createElement("style");style.textContent='html:has(#ari01-module) body > main > :not(:has(#epreuve-ari)),html:has(#ari01-module) body > main > .panel:has(#epreuve-ari) > :not(#epreuve-ari),html:has(#ari01-module) #epreuve-ari > :not(#ari-reponses){display:none!important}';d.head.append(style);
  w.ouvrirModuleAri01(()=>{location.href="formation-aria.html"});scroll(q("ari01-module"));note("");return
  }
- if(action==="test"&&q("ari01-module")){frame.src="index.html";return} if(action==="formation"&&q("ari01-module")){scroll(q("ari01-module"));note("");return}
+ if(action==="formation"&&q("ari01-module")){scroll(q("ari01-module"));note("");return}
  if(action==="formation"&&q("ari-parcours")){frame.contentWindow.afficherVueBilanAri?.("parcours");scroll(q("ari-parcours"));note("Choisis un entraînement dans ton parcours personnalisé.");return}
  if(q("epreuve-ari")&&!q("epreuve-ari").hidden){scroll(q("epreuve-ari"));note(action==="formation"?"Termine ton test pour accéder à ton parcours.":"");return}
  const b=q("commencer-ari");if(b&&!b.hidden){scroll(b);note(action==="formation"?"Commence ton test pour accéder à ta formation personnalisée.":"");return}
  const form=q("accueil");const target=form&&!form.hidden?form:(q("avatar-profil")&&!q("avatar-profil").hidden?q("avatar-profil"):q("message"));scroll(target);note("Connecte-toi ou complète ton identité de héros pour retrouver ton parcours.");
  }else{const b=q(action==="missions"?"missions":"resultats");if(b){b.click();const target=q(action==="missions"?"ari-parcours":"ari-bilan");scroll(target||b);note("")}}
 }catch(e){note("Ouvre l’espace personnel en pleine page si nécessaire.")}}
-function openWorkspace(action){if(info.open)info.close();pending=action;testMenu.hidden=true;workspace.hidden=false;hall.inert=true;$("return-hall").textContent=action==="test"?"‹ Retour aux tests":"‹ Hall";$("workspace-title").textContent=({test:"Test de positionnement",formation:"Ma formation",missions:"Mes missions",progression:"Ma progression"})[action];$("open-full").href=action==="missions"?"index.html#missions":action==="progression"?"index.html#resultats":"index.html";if(!loaded&&!loading){note("Chargement de ton espace personnel…");loading=true;frame.src="index.html"}else if(loaded){navigate(action)}$("return-hall").focus()}
-frame.addEventListener("load",()=>{if(!loading&&!loaded)return;loading=false;loaded=true;observeTestProgress();navigate(pending);if(pending==="test"||pending==="formation"){let wanted=pending;let ticks=0;const timer=setInterval(()=>{if(workspace.hidden||pending!==wanted||++ticks>16){clearInterval(timer);return}try{const q=frame.contentDocument.getElementById("commencer-ari");if(q&&!q.hidden){navigate(wanted);clearInterval(timer)}}catch(e){clearInterval(timer)}},500)}});
+function openWorkspace(action){if(info.open)info.close();pending=action;testMenu.hidden=true;workspace.hidden=false;hall.inert=true;$("return-hall").textContent=action==="test"?"‹ Retour aux tests":"‹ Hall";$("workspace-title").textContent=({test:"Test de positionnement",formation:"Ma formation",missions:"Mes missions",progression:"Ma progression"})[action];$("open-full").href=action==="test"?directTestUrl:action==="missions"?"index.html#missions":action==="progression"?"index.html#resultats":"index.html";if(!loaded&&!loading){note(action==="test"?"":"Chargement de ton espace personnel…");loading=true;frame.src=action==="test"?directTestUrl:"index.html"}else if(loaded){navigate(action)}$("return-hall").focus()}
+frame.addEventListener("load",()=>{if(!loading&&!loaded)return;loading=false;loaded=true;observeTestProgress();navigate(pending);if(pending==="formation"){let wanted=pending;let ticks=0;const timer=setInterval(()=>{if(workspace.hidden||pending!==wanted||++ticks>16){clearInterval(timer);return}try{const q=frame.contentDocument.getElementById("commencer-ari");if(q&&!q.hidden){navigate(wanted);clearInterval(timer)}}catch(e){clearInterval(timer)}},500)}});
 $("return-hall").addEventListener("click",()=>{try{frame.contentWindow.fermerAudioAri01?.();frame.contentWindow.arreterVocalAri?.()}catch(e){}workspace.hidden=true;if(pending==="test"){showTestMenu();return}hall.inert=false;hall.querySelector("[data-action='"+pending+"']")?.focus()});
 info.querySelector(".close").addEventListener("click",()=>info.close());
 document.querySelectorAll("[data-action]").forEach(b=>b.addEventListener("click",()=>b.dataset.action==="formation"?showFormation():b.dataset.action==="test"?showTestMenu():openWorkspace(b.dataset.action)));

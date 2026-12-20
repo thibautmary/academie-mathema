@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Académie MATHEMA</title>
+<script>if(new URLSearchParams(location.search).get("test")==="aria-1")document.documentElement.dataset.ariDirectLoading="true";</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <script>
@@ -889,6 +890,10 @@ html:has(#epreuve-ari:not([hidden]) #ari-bilan[data-vue="parcours"]) body #epreu
 @media(max-width:1000px){#ari-parcours{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:580px){#ari-parcours{grid-template-columns:minmax(0,1fr)}}
 
+
+/* Accès direct : ne pas afficher le dossier d'admission pendant le chargement du test. */
+html[data-ari-direct-loading] body>main{visibility:hidden}
+html[data-ari-direct-loading] body::after{content:"Chargement de l’épreuve d’Aria…";position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at top,#214b80,#061329 75%);color:#ffdd85;font:700 clamp(16px,3vw,26px) Georgia,serif;z-index:100}
 </style>
 </head>
 
@@ -1480,6 +1485,7 @@ document.getElementById("commencer-ari").hidden = true;
             "Bienvenue, " + profil.prenom +
             " ! Heureux de te retrouver à l'Académie MATHEMA.";
         await chargerAvatarMathema();
+        return data.user;
 
     } catch (error) {
         message.textContent =
@@ -3313,7 +3319,33 @@ document.getElementById("ari-passer")
             this.disabled = false;
         }
     });
-    restaurerSession();
+    /* Ouverture du test depuis le cahier : reprendre l'identité si elle existe,
+       sinon ouvrir une épreuve invitée sans écrire de données sur un profil. */
+    async function ouvrirEpreuveAriDirectement() {
+        let user=null;
+        try {
+            const {data,error}=await supabaseClient.auth.getSession();
+            if(!error && data?.session) user=await restaurerSession();
+        } catch(e) {}
+        const profilComplet=user && avatarValide(avatarMathema) && pouvoirValide(pouvoirReveMathema);
+        if(profilComplet) {
+            if(ari16CompteActif!==user.id)ari16Memoire={};
+            ari16CompteActif=user.id;
+            document.documentElement.dataset.ariTestMode="account";
+        } else {
+            surnomMathema="";avatarMathema=null;pouvoirReveMathema=null;
+            ari16CompteActif=null;ari16Memoire={};
+            document.documentElement.dataset.ariTestMode="guest";
+        }
+        try {
+            commencerEpreuveAri();
+            document.getElementById("commencer-ari").hidden=true;
+        } finally {
+            delete document.documentElement.dataset.ariDirectLoading;
+        }
+    }
+    if(new URLSearchParams(location.search).get("test")==="aria-1")ouvrirEpreuveAriDirectement();
+    else restaurerSession();
 </script>
 
 <script>
