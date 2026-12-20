@@ -82,6 +82,40 @@ button:focus-visible,a:focus-visible{outline:2px solid #fff3a9;outline-offset:3p
 .guide-card .guide-name{font-size:17px}
 }
 @media(orientation:landscape) and (max-height:450px){.guide-card .guide-portrait{height:100px}.guide-card .guide-copy{padding:7px 4px}.dialog[data-view="formation"] .guide-card small{font-size:10px}}
+
+/* Tests de positionnement — illustration originale et parcours par chapitre. */
+.test-menu[hidden]{display:none!important}
+.test-menu{position:fixed;inset:0;z-index:8;isolation:isolate;overflow:hidden;background:#101b30 url('positionnement-academie.webp') center/cover no-repeat;color:#fff4d7}
+.test-menu .test-scene{display:none}
+.test-menu .test-back{position:absolute;top:clamp(7px,1.8dvh,18px);left:clamp(7px,1.6vw,22px);bottom:auto;z-index:2;padding:8px 13px;font-size:clamp(12px,1.0vw,17px)}
+.test-panel{position:absolute;bottom:2.2%;left:50%;transform:translateX(-50%);width:min(56vw,830px);padding:clamp(8px,1.15dvh,16px) clamp(10px,1.45vw,22px);border:1.5px solid #d5ad59;border-radius:13px;background:linear-gradient(145deg,#142942f5,#0b172aee);box-shadow:0 6px 24px #0009,inset 0 0 0 2px #d5ad5922;text-align:center}
+.test-panel h1{font-size:clamp(18px,2.4dvh,30px);line-height:1.12;color:#ffdd85;margin:0 0 3px;text-shadow:0 1px 5px #000}
+.test-panel .test-subtitle{color:#f1d799;font-size:clamp(11px,1.45dvh,17px);margin:0 0 7px;line-height:1.15}
+.test-list{display:grid;grid-template-columns:1fr;gap:clamp(4px,.65dvh,9px)}
+.test-row{display:flex;width:100%;align-items:center;text-align:left;gap:clamp(6px,.8vw,12px);min-height:0;border:1px solid #d5ad59;border-radius:7px;background:linear-gradient(100deg,#1d3556,#14233c);padding:clamp(4px,.8dvh,10px) clamp(8px,1vw,15px);color:#fff4d7;font:inherit;font-size:clamp(12px,1.72dvh,20px);line-height:1.12}
+.test-row.available{background:linear-gradient(105deg,#f9df97,#c59b4e);color:#15233a;font-weight:bold;box-shadow:0 0 12px #dbb96455;cursor:pointer}
+.test-row.available:hover,.test-row.available:focus-visible{box-shadow:0 0 16px #f7d480;outline:2px solid #fff3bc}
+.test-row:disabled{cursor:not-allowed;border-color:#947d55;background:linear-gradient(100deg,#192b46,#14213a);color:#e0d6bc}
+.test-row .test-num{flex:none;display:grid;place-items:center;border:1px solid currentColor;border-radius:50%;width:clamp(19px,2.65dvh,32px);aspect-ratio:1;font-size:.82em}
+.test-row .test-label{flex:1;min-width:0}
+.test-row .test-status{font:clamp(10px,1.25dvh,14px)/1.1 system-ui,sans-serif;white-space:nowrap;flex:none}
+.test-row:disabled .test-status{color:#dccca1}
+.test-row.available .test-status{color:#15233a}
+@media(orientation:landscape) and (max-height:520px){.test-panel{padding:5px 9px;width:min(61vw,730px);bottom:1.3%;border-radius:8px}.test-panel h1{font-size:clamp(14px,3.8dvh,20px);margin:0 0 2px}.test-panel .test-subtitle{font-size:10px;margin-bottom:4px}.test-list{gap:3px}.test-row{padding:3px 7px;gap:5px;font-size:clamp(11px,2.9dvh,15px);border-radius:5px}.test-row .test-num{width:clamp(14px,4.4dvh,22px)}.test-row .test-status{font-size:clamp(9px,2.45dvh,12px)}.test-menu .test-back{padding:5px 8px;font-size:10px}}
+@media(orientation:portrait){
+.test-menu{display:flex;flex-direction:column;justify-content:center;gap:clamp(12px,3dvh,30px);padding:clamp(35px,8dvh,65px) 0 max(12px,env(safe-area-inset-bottom));background:#0b1729}
+.test-menu::before{content:"";position:absolute;inset:-12px;z-index:-1;background:url('positionnement-academie.webp') center/cover no-repeat;filter:blur(15px) brightness(.52)}
+.test-menu .test-scene{display:block;width:100%;height:auto;max-height:41dvh;object-fit:contain;filter:drop-shadow(0 6px 18px #0008)}
+.test-menu .test-back{top:max(8px,env(safe-area-inset-top));left:10px}
+.test-panel{position:relative;bottom:auto;left:auto;transform:none;width:min(94vw,560px);margin:0 auto;padding:clamp(8px,2vw,18px);flex:none}
+.test-panel h1{font-size:clamp(19px,5.3vw,30px)}.test-panel .test-subtitle{font-size:clamp(12px,3vw,16px);margin-bottom:9px}
+.test-list{gap:clamp(4px,1.5vw,9px)}
+.test-row{padding:clamp(7px,2vw,13px) 8px;font-size:clamp(12px,3.6vw,18px);gap:7px}
+.test-row .test-num{width:clamp(20px,5.7vw,32px)}
+.test-row .test-status{font-size:clamp(10px,2.6vw,13px)}
+}
+@media(orientation:portrait) and (max-height:530px){.test-menu{gap:6px;padding:35px 0 6px}.test-menu .test-scene{max-height:33dvh}.test-panel{padding:7px}.test-panel h1{font-size:17px}.test-panel .test-subtitle{font-size:11px;margin-bottom:4px}.test-list{gap:4px}.test-row{padding:4px 6px}.test-row .test-num{width:18px}}
+
 </style></head>
 <body>
 <main class="stage" id="hall" aria-label="Grand hall de l’Académie MATHEMA">
@@ -96,6 +130,21 @@ button:focus-visible,a:focus-visible{outline:2px solid #fff3a9;outline-offset:3p
 <button class="hero geo" data-hero="geo" aria-label="Geo : géométrie, grandeurs et mesures"><span class="name">△ Geo</span></button>
 <a class="back" href="apercu-accueil.html">‹ Accueil</a>
 </main>
+
+<section class="test-menu" id="test-menu" aria-label="Tests de positionnement d’Aria" hidden>
+<button type="button" class="back test-back" id="test-back">‹ Retour au hall</button>
+<img class="test-scene" src="positionnement-academie.webp" alt="">
+<section class="test-panel" aria-labelledby="test-heading">
+<h1 id="test-heading">Tests de positionnement</h1>
+<p class="test-subtitle">Arithmétique avec Aria</p>
+<nav class="test-list" aria-label="Tests par chapitre">
+<button type="button" class="test-row available" id="test-one"><span class="test-num">1</span><span class="test-label">Chiffres et nombres</span><span class="test-status" id="test-one-status">Commencer ›</span></button>
+<button type="button" class="test-row" disabled><span class="test-num">2</span><span class="test-label">Les nombres décimaux</span><span class="test-status" id="test-two-status">🔒 Verrouillé</span></button>
+<button type="button" class="test-row" disabled><span class="test-num">3</span><span class="test-label">Les fractions</span><span class="test-status">🔒 Verrouillé</span></button>
+<button type="button" class="test-row" disabled><span class="test-num">4</span><span class="test-label">Les opérations</span><span class="test-status">🔒 Verrouillé</span></button>
+</nav>
+</section>
+</section>
 <dialog class="dialog" id="info" aria-labelledby="modal-title"><button class="close" type="button" aria-label="Fermer">×</button><div id="modal-body"></div></dialog>
 <section class="workspace" id="workspace" hidden aria-label="Espace personnel MATHEMA"><div class="workspace-bar"><button id="return-hall">‹ Hall</button><strong class="workspace-title" id="workspace-title"></strong><a id="open-full" href="index.html">Ouvrir en pleine page</a></div><p class="workspace-note" id="workspace-note" role="status"></p><iframe id="legacy" title="Espace personnel, cours et tests MATHEMA" allow="microphone; fullscreen"></iframe></section>
 <script>
@@ -103,12 +152,39 @@ button:focus-visible,a:focus-visible{outline:2px solid #fff3a9;outline-offset:3p
 const heroes={mat:{name:"Mathéo",symbol:"∞",color:"#62b5ff",domain:"Logique et raisonnement"},ali:{name:"Ali",symbol:"X",color:"#ff973c",domain:"Algèbre"},ana:{name:"Ana",symbol:"%",color:"#8fdb58",domain:"Statistiques, probabilités et proportionnalité"},aria:{name:"Aria",symbol:"Σ",color:"#ffd34f",domain:"Arithmétique"},geo:{name:"Geo",symbol:"△",color:"#e55c83",domain:"Geométrie, grandeurs et mesures"}};
 const $=id=>document.getElementById(id),info=$("info"),modal=$("modal-body"),hall=$("hall"),workspace=$("workspace"),frame=$("legacy");
 let loaded=false,loading=false,pending=null;
+let completedTestOne=false,completionObserver=null;
+const testMenu=$("test-menu");
 const create=(tag,text)=>{const el=document.createElement(tag);if(text)el.textContent=text;return el};
 function actionButton(label,action){const b=create("button",label);b.type="button";b.addEventListener("click",action);return b}
 function title(t,color){delete info.dataset.hero;delete info.dataset.view;modal.replaceChildren();let h=create("h2",t);h.id="modal-title";if(color)h.style.color=color;modal.append(h)}
 function showDialog(){if(!info.open)info.showModal()}
 function showHero(key){const h=heroes[key];title(h.symbol+" "+h.name,h.color);info.dataset.hero=key;modal.append(create("p",h.domain));if(key==="aria"){modal.append(create("p","Développe tes pouvoirs : découvre la différence entre un chiffre et un nombre. Le premier module de formation est accessible directement, sans test de positionnement."),actionButton("Accéder à ma formation",()=>{location.href="formation-aria.html"}))}else{modal.append(create("p","Les modules de ce domaine sont en préparation."),actionButton("Accéder à ma formation",()=>{location.href="formation-"+(key==="mat"?"matheo":key)+".html"}))}showDialog()}
 function showFormation(){title("Ma formation");info.dataset.view="formation";modal.append(create("p","Développe tes pouvoirs ! Choisis ton guide."));const grid=create("div");grid.className="choices";const portraits={mat:"MATHEO.WEBP.png",ali:"ALI.WEBP.png",ana:"ANA.WEBP.png",aria:"ARI.WEBP.png",geo:"GEO.WEBP.png"};for(const [key,h] of Object.entries(heroes)){const b=actionButton("",()=>showHero(key));b.className="guide-card";b.style.setProperty("--c",h.color);const portrait=create("img");portrait.className="guide-portrait";portrait.src=portraits[key];portrait.alt="";const copy=create("span");copy.className="guide-copy";const name=create("span");name.className="guide-name";name.append(create("b",h.symbol),document.createTextNode(h.name));copy.append(name,create("small",h.domain));b.append(portrait,copy);grid.append(b)}modal.append(grid);showDialog()}
+function refreshTestProgress(){
+ try{
+  const d=frame.contentDocument, logout=d?.getElementById("deconnexion");
+  if(logout?.hidden)completedTestOne=false;
+  else if(d?.getElementById("ari-bilan"))completedTestOne=true;
+ }catch(e){}
+ $("test-one-status").textContent=completedTestOne?"Terminé · Bilan ›":"Commencer ›";
+ $("test-two-status").textContent=completedTestOne?"À venir":"🔒 Verrouillé";
+}
+function showTestMenu(){
+ if(info.open)info.close();
+ workspace.hidden=true;hall.inert=true;testMenu.hidden=false;refreshTestProgress();$("test-one").focus();
+}
+function closeTestMenu(){
+ testMenu.hidden=true;hall.inert=false;hall.querySelector('[data-action="test"]').focus();
+}
+function observeTestProgress(){
+ if(completionObserver)completionObserver.disconnect();
+ completedTestOne=false;
+ try{
+  const body=frame.contentDocument?.body;
+  if(body){completionObserver=new MutationObserver(refreshTestProgress);completionObserver.observe(body,{subtree:true,childList:true,attributes:true,attributeFilter:["hidden"]});}
+ }catch(e){}
+ refreshTestProgress();
+}
 function note(t){$("workspace-note").textContent=t}
 function scroll(el){if(!el)return;el.scrollIntoView({block:"start",behavior:"auto"});if(el.matches("button,input"))el.focus({preventScroll:true})}
 function navigate(action){if(!loaded)return;try{const d=frame.contentDocument;if(!d||!d.getElementById("commencer-ari")){note("Le site ne répond pas encore. Tu peux aussi l’ouvrir en pleine page.");return}let q=id=>d.getElementById(id);if(action==="test"||action==="formation"){
@@ -127,12 +203,17 @@ function navigate(action){if(!loaded)return;try{const d=frame.contentDocument;if
  const form=q("accueil");const target=form&&!form.hidden?form:(q("avatar-profil")&&!q("avatar-profil").hidden?q("avatar-profil"):q("message"));scroll(target);note("Connecte-toi ou complète ton identité de héros pour retrouver ton parcours.");
  }else{const b=q(action==="missions"?"missions":"resultats");if(b){b.click();const target=q(action==="missions"?"ari-parcours":"ari-bilan");scroll(target||b);note("")}}
 }catch(e){note("Ouvre l’espace personnel en pleine page si nécessaire.")}}
-function openWorkspace(action){if(info.open)info.close();pending=action;workspace.hidden=false;hall.inert=true;$("workspace-title").textContent=({test:"Test de positionnement",formation:"Ma formation",missions:"Mes missions",progression:"Ma progression"})[action];$("open-full").href=action==="missions"?"index.html#missions":action==="progression"?"index.html#resultats":"index.html";if(!loaded&&!loading){note("Chargement de ton espace personnel…");loading=true;frame.src="index.html"}else if(loaded){navigate(action)}$("return-hall").focus()}
-frame.addEventListener("load",()=>{if(!loading&&!loaded)return;loading=false;loaded=true;navigate(pending);if(pending==="test"||pending==="formation"){let wanted=pending;let ticks=0;const timer=setInterval(()=>{if(workspace.hidden||pending!==wanted||++ticks>16){clearInterval(timer);return}try{const q=frame.contentDocument.getElementById("commencer-ari");if(q&&!q.hidden){navigate(wanted);clearInterval(timer)}}catch(e){clearInterval(timer)}},500)}});
-$("return-hall").addEventListener("click",()=>{try{frame.contentWindow.fermerAudioAri01?.();frame.contentWindow.arreterVocalAri?.()}catch(e){}workspace.hidden=true;hall.inert=false;hall.querySelector("[data-action='"+pending+"']")?.focus()});
+function openWorkspace(action){if(info.open)info.close();pending=action;testMenu.hidden=true;workspace.hidden=false;hall.inert=true;$("return-hall").textContent=action==="test"?"‹ Retour aux tests":"‹ Hall";$("workspace-title").textContent=({test:"Test de positionnement",formation:"Ma formation",missions:"Mes missions",progression:"Ma progression"})[action];$("open-full").href=action==="missions"?"index.html#missions":action==="progression"?"index.html#resultats":"index.html";if(!loaded&&!loading){note("Chargement de ton espace personnel…");loading=true;frame.src="index.html"}else if(loaded){navigate(action)}$("return-hall").focus()}
+frame.addEventListener("load",()=>{if(!loading&&!loaded)return;loading=false;loaded=true;observeTestProgress();navigate(pending);if(pending==="test"||pending==="formation"){let wanted=pending;let ticks=0;const timer=setInterval(()=>{if(workspace.hidden||pending!==wanted||++ticks>16){clearInterval(timer);return}try{const q=frame.contentDocument.getElementById("commencer-ari");if(q&&!q.hidden){navigate(wanted);clearInterval(timer)}}catch(e){clearInterval(timer)}},500)}});
+$("return-hall").addEventListener("click",()=>{try{frame.contentWindow.fermerAudioAri01?.();frame.contentWindow.arreterVocalAri?.()}catch(e){}workspace.hidden=true;if(pending==="test"){showTestMenu();return}hall.inert=false;hall.querySelector("[data-action='"+pending+"']")?.focus()});
 info.querySelector(".close").addEventListener("click",()=>info.close());
-document.querySelectorAll("[data-action]").forEach(b=>b.addEventListener("click",()=>b.dataset.action==="formation"?showFormation():openWorkspace(b.dataset.action)));
+document.querySelectorAll("[data-action]").forEach(b=>b.addEventListener("click",()=>b.dataset.action==="formation"?showFormation():b.dataset.action==="test"?showTestMenu():openWorkspace(b.dataset.action)));
 document.querySelectorAll("[data-hero]").forEach(b=>b.addEventListener("click",()=>showHero(b.dataset.hero)));
-if(new URLSearchParams(location.search).get("ouvrir")==="formation")openWorkspace("formation");
+$("test-back").addEventListener("click",closeTestMenu);
+$("test-one").addEventListener("click",()=>openWorkspace("test"));
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!testMenu.hidden)closeTestMenu()});
+const initialView=new URLSearchParams(location.search).get("ouvrir");
+if(initialView==="formation")openWorkspace("formation");
+if(initialView==="tests")showTestMenu();
 })();
 </script></body></html>
