@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a1428">
-<title>MATHEMA – Duel V120</title>
+<title>MATHEMA – Duel V121</title>
 <style>
 :root{color-scheme:dark;--navy:#081224;--panel:#101e34;--gold:#e9bd67;--cream:#f6ead1;--blue:#35bbff;--red:#fa5e66;--muted:#9facbf}
 *{box-sizing:border-box}
@@ -1336,6 +1336,43 @@ const arenaScene=(()=>{
 })();
 
 /* Moteur d'effets de MATHEMA — dessin temps réel, sans service ni ressource externe. */
+// All three events share one timeline: beam release, inward collapse and recovery.
+const MATHEO_SUPER={impact:670,retract:1430,vanish:2200,recover:2240,duration:2280};
+const MATHEO_SUPER_FRAMES=[[0,"waveGather"],[350,"waveMid"],[MATHEO_SUPER.impact,"wave"],[MATHEO_SUPER.recover,"waveRecover"],[2360,"guard"]];
+function paintMatheoSphere(g,cx,ground,r,t,H,opacity=1){
+ const a=Math.min(1,t/.40),e=a*a*(3-2*a),pulse=1+.008*Math.sin(t*26);
+ const R=r*(.86+.14*e)*pulse,rx=R*.96,ry=R*1.04,cy=ground-ry;
+ const alpha=(.24+.76*e)*opacity;
+ g.save();g.lineCap='round';g.lineJoin='round';
+ // Floor contact: the dome grows from the same planted feet, never floats.
+ g.save();g.translate(cx,ground);g.scale(1,.17);
+ const floor=g.createRadialGradient(0,0,R*.15,0,0,R*1.45);
+ floor.addColorStop(0,'rgba(70,174,255,.06)');floor.addColorStop(.71,'rgba(36,135,255,.20)');floor.addColorStop(.88,'rgba(109,230,255,.52)');floor.addColorStop(1,'rgba(30,123,255,0)');
+ g.globalAlpha=alpha;g.fillStyle=floor;g.beginPath();g.arc(0,0,R*1.45,0,Math.PI*2);g.fill();
+ for(let j=0;j<4;j++){g.shadowColor='#12bcff';g.shadowBlur=H*.02;g.strokeStyle=j%2?'#e1fbff':'#43d3ff';g.lineWidth=Math.max(1,H*.003);g.beginPath();g.arc(0,0,R*(.66+j*.22+.025*Math.sin(t*15-j)),0,Math.PI*2);g.stroke()}g.restore();
+ // Continuous tinted volume, refractive rim and glossy reflections.
+ g.save();g.translate(cx,cy);g.scale(rx,ry);g.beginPath();g.arc(0,0,1,0,Math.PI*2);g.clip();
+ let shell=g.createRadialGradient(-.12,-.20,.04,0,0,1.02);
+ shell.addColorStop(0,'rgba(74,157,255,.13)');shell.addColorStop(.46,'rgba(33,115,255,.16)');shell.addColorStop(.69,'rgba(39,155,255,.27)');shell.addColorStop(.85,'rgba(47,185,255,.42)');shell.addColorStop(.94,'rgba(103,221,255,.79)');shell.addColorStop(.98,'rgba(218,252,255,.94)');shell.addColorStop(1,'rgba(48,182,255,.5)');
+ g.globalAlpha=alpha;g.fillStyle=shell;g.fillRect(-1,-1,2,2);
+ // Large soft specular crescent and inner refraction give a physical bubble.
+ let sheen=g.createLinearGradient(-1,-.8,.8,.9);sheen.addColorStop(0,'rgba(240,253,255,.83)');sheen.addColorStop(.34,'rgba(122,225,255,.23)');sheen.addColorStop(.70,'rgba(39,151,255,0)');sheen.addColorStop(1,'rgba(175,242,255,.38)');
+ g.fillStyle=sheen;g.beginPath();g.arc(0,0,.965,3.54,5.08);g.quadraticCurveTo(-.25,-.82,-.66,-.42);g.quadraticCurveTo(-.88,-.10,-.91,-.38);g.closePath();g.fill();
+ g.strokeStyle='rgba(179,235,255,.23)';g.lineWidth=.014;
+ for(let j=0;j<3;j++){g.beginPath();g.ellipse(0,0,.37+j*.20,.95,.16,0,Math.PI*2);g.stroke()}
+ for(let j=0;j<46;j++){const v=j*2.399+t*1.8,rr=.18+.74*((Math.sin(j*12.98)+1)/2);g.globalAlpha=alpha*(.22+.78*Math.pow(Math.sin(j+t*14),2));g.fillStyle=j%4?'#6edcff':'#eafcff';g.beginPath();g.arc(Math.cos(v)*rr,Math.sin(v)*rr,j%4?.005:.012,0,Math.PI*2);g.fill()}
+ g.restore();
+ g.globalAlpha=alpha;g.shadowColor='#169aff';g.shadowBlur=H*.026;
+ for(const [w,color] of [[H*.023,'#168aff60'],[H*.013,'#2fb7ffb8'],[H*.006,'#8de6ff'],[H*.0022,'#efffff']]){g.lineWidth=Math.max(1,w);g.strokeStyle=color;g.beginPath();g.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);g.stroke()}
+ g.shadowBlur=H*.009;g.strokeStyle='#e7fcff';g.lineWidth=H*.008;g.beginPath();g.ellipse(cx,cy,rx*.957,ry*.96,0,3.54,4.55);g.stroke();
+ // Orbiting bands pass behind and in front of the transparent shell.
+ for(let j=0;j<3;j++){const v=-.62+j*.62+.075*Math.sin(t*10+j),y=cy+ry*v,rad=rx*Math.sqrt(1-v*v)*1.15,ey=rad*.16;
+  g.globalAlpha=alpha*.48;g.strokeStyle='#34baff';g.lineWidth=H*.003;g.beginPath();g.ellipse(cx,y,rad,ey,0,Math.PI,2*Math.PI);g.stroke();
+  g.globalAlpha=alpha;g.shadowBlur=H*.012;g.strokeStyle='#6be1ff';g.lineWidth=H*.0045;g.beginPath();g.ellipse(cx,y,rad,ey,0,0,Math.PI);g.stroke();g.strokeStyle='#e9ffff';g.lineWidth=H*.0018;g.beginPath();g.ellipse(cx,y,rad,ey,0,.19,1.38);g.stroke()
+ }
+ g.restore();
+}
+
 const arcadeFX=(()=>{
  const canvas=$("arcadeCanvas"),world=$("fightWorld"),title=$("arcadeTitle");
  const g=canvas&&canvas.getContext?canvas.getContext("2d"):null;
@@ -1453,15 +1490,37 @@ const arcadeFX=(()=>{
    let u=clamp(t*1.04),x1=W*(.26+.49*u),y1=H*(.67-.63*Math.sin(pi*u));for(let j=0;j<5;j++){let pts=[];for(let i=0;i<26;i++){let v=clamp(u-(25-i)*.014);pts.push([W*(.26+.49*v),H*(.67-.63*Math.sin(pi*v))+j*4*S])}line(pts,color("blue",j===2?3:1),(j===2?3:9)*amp,Math.sin(pi*clamp(u+.1))*(j===2?.96:.34),18)}glow(x1,y1,54*S*amp,"blue",Math.sin(pi*u)*.55);if(u>.8)dust(W*.75,(u-.8)/.2,e,"blue");return
   }
   if(e.kind==="super"&&selectedHero==="mat"){
-   const hand=handPoint(),hx=hand[0],hy=hand[1],[foe,fy]=robotImpact();
-   if(!after){const r=(8+charge*32)*S;glow(hx,hy,r*2.1,"blue",.95);for(let j=0;j<4;j++)ellipse(hx,hy,r*(1+j*.12),r*.45,"#80eaff",2*S,charge*.85,elapsed*.012+j*.8,10);ellipse(hx,hy,r,r,"#b5f6ff",2,.9,0,9);}
-   else{const a=Math.sin(pi*clamp(f+.06))**.45; const dir=foe>=hx?1:-1;
-    const mb=nodes.mat.getBoundingClientRect(),wb=world.getBoundingClientRect(),mx=(mb.left-wb.left+mb.width*.5)*W/wb.width,my=(mb.top-wb.top+mb.height*.5)*H/wb.height,mw=mb.width*W/wb.width,mh=mb.height*H/wb.height;
-    for(let j=0;j<6;j++){const pts=[],phase=elapsed*.007+j*1.047;for(let i=0;i<=40;i++){const u=i/40,q=phase+(u-.5)*1.15;pts.push([mx+Math.cos(q)*(mw*.53+(8+j%2*13)*S),my+Math.sin(q)*(mh*.53+(8+j%2*13)*S)])}line(pts,"#137dff",4*S,a*.18,8);line(pts,"#8edfff",1.5*S,a*.72,5)}
-    const span=foe-hx,dy=fy-hy;const beam=[[hx,hy],[hx+span*.16,hy+dy*.16],[hx+span*.24,hy+dy*.24]];line(beam,"#008dff",22*S,a*.55,18);line(beam,"#70dfff",10*S,a*.95,12);line(beam,"#ffffff",4*S,a,6);glow(hx,hy,48*S,"blue",a*.95);for(let j=0;j<3;j++)ellipse(hx+dir*j*9*S,hy,(10+j*5)*S,(22+j*6)*S,"#b8f5ff",2*S,a*.85,0,9); const cx=(hx+foe)/2,cy=(hy+fy)/2,rx=Math.max(12,(foe-hx)*.49),ry=Math.min(H*.065,rx*.18);for(let j=0;j<9;j++){let pts=[];for(let i=0;i<=180;i++){let q=i/180*2*pi,xx=cx+rx*Math.sin(q),yy=cy+ry*Math.sin(2*q)*(.88+j*.025)+(xx-cx)*(fy-hy)/Math.max(1,foe-hx)+Math.sin(q*7+elapsed*.014+j)*S*2.2;pts.push([xx,yy])}line(pts,color("blue",0),9,a*.13,16);line(pts,color("blue",j%3===0?3:2),j%3===0?2.2:1.3,a*.83,12)}for(let i=0;i<32;i++){let q=elapsed*.008+i*2*pi/32,xx=cx+rx*Math.sin(q),yy=cy+ry*Math.sin(2*q)+(xx-cx)*(fy-hy)/Math.max(1,foe-hx);glow(xx,yy,(3+i%3)*S,"blue",a*.65)}for(let j=0;j<3;j++){const head=elapsed*.012+elapsed*elapsed*.0000015+j*2*pi/3;for(let k=0;k<32;k++){const q=head-k*.035,qq=q+.035;const pt=z=>{let xx=cx+rx*Math.sin(z);return [xx,cy+ry*Math.sin(2*z)+(xx-cx)*(fy-hy)/Math.max(1,foe-hx)]};const opacity=a*(1-k/32)**1.5;line([pt(q),pt(qq)],"#008cff",8*S,opacity*.7,16);line([pt(q),pt(qq)],"#70eaff",3.5*S,opacity,10);line([pt(q),pt(qq)],"#efffff",2*S,opacity,6)}const xx=cx+rx*Math.sin(head),yy=cy+ry*Math.sin(2*head)+(xx-cx)*(fy-hy)/Math.max(1,foe-hx);glow(xx,yy,11*S,"blue",a*.9)}band(hx,hy,hx+12*S,hy,"blue",10,a,elapsed*.02);
-    glow(hx,hy,34*S,"blue",a*.65);glow(foe-dir*9*S,fy,52*S,"blue",a*.9);halo(foe-dir*9*S,fy,(12+35*f)*S,"blue",(1-f)*.5);if(!reduce){for(let i=0;i<34;i++){const q=e.seeds[i%e.seeds.length],u=(elapsed*.0035+i*.173)%1,th=dir>0?Math.PI+(q[0]-Math.PI)*.52:(q[0]-Math.PI)*.52,rr=(8+u*(48+q[1]*75))*S,dx=Math.cos(th)*rr,dy=Math.sin(th)*rr+u*u*22*S,tail=(8+q[2]*25)*(1-u)*S;line([[foe+dx-Math.cos(th)*tail,fy+dy-Math.sin(th)*tail],[foe+dx,fy+dy]],i%4===0?"#9deaff":"#ffb65c",2.4*S,a*(1-u),7);line([[foe+dx-Math.cos(th)*tail*.6,fy+dy-Math.sin(th)*tail*.6],[foe+dx,fy+dy]],"#fff8dc",1.2,a*(1-u),3)}star(foe,fy,(10+5*Math.sin(elapsed*.04))*S,"blue",a,.2);}for(let i=0;i<145;i++){const q=i*2.39996,u=(elapsed*.0028+i*.618034)%1,rr=(7+u*(45+(i%7)*13))*S,dx=Math.cos(q)*rr,dy=Math.sin(q)*rr,opacity=a*(1-u)**.65;line([[foe-dir*12*S+dx*.35,fy+dy*.35],[foe-dir*12*S+dx,fy+dy]],i%4===0?"#ffbd55":i%3===0?"#ffffff":"#82dfff",(1.1+i%3*.45)*S,opacity,7);if(i%5===0)glow(foe+dx,fy+dy,3*S,"blue",opacity)}
-    for(let j=0;j<3;j++){const u=(f*3+j/3)%1;ellipse(foe-dir*8*S,fy,(12+u*40)*S,(18+u*58)*S,"#b4efff",2*S,a*(1-u),0,10)}dust(foe,f,e,"blue",1);
-   }return
+   const [hx,hy]=handPoint(),[foe,fy]=robotImpact(),P=MATHEO_SUPER;
+   // This canvas is inside the mirrored combat world: use its logical coordinates
+   // so the shield follows Mathéo on either side of the arena.
+   const mb=nodes.mat.getBoundingClientRect(),wb=world.getBoundingClientRect(),mx=(mb.left-wb.left+mb.width*.5)*W/Math.max(1,wb.width),mh=mb.height*H/Math.max(1,wb.height);
+   const ground=arenaScene.floorY(),shellAlpha=1-clamp((elapsed-P.vanish+180)/(P.duration-P.vanish+180));
+   if(shellAlpha>0){g.save();g.globalCompositeOperation="source-over";paintMatheoSphere(g,mx,ground,Math.max(H*.19,mh*.52),reduce?1:elapsed/820,H,shellAlpha);g.restore()}
+   if(!after){const r=(8+charge*32)*S;glow(hx,hy,r*2.1,"blue",.95);for(let j=0;j<4;j++)ellipse(hx,hy,r*(1+j*.12),r*.45,"#80eaff",2*S,charge*.85,elapsed*.012+j*.8,10);return}
+   // Freeze endpoints at the start of the collapse so the two ends retreat
+   // smoothly towards the same midpoint even while the robot is recoiling.
+   if(elapsed>=P.retract&&!e.retractEndpoints)e.retractEndpoints=[hx,hy,foe,fy];
+   const [x0,y0,x1,y1]=e.retractEndpoints||[hx,hy,foe,fy];
+   const u=clamp((elapsed-P.retract)/(P.vanish-P.retract)),ease=u*u*(3-2*u),remain=1-ease;
+   if(remain<=0)return;
+   const cx=(x0+x1)/2,cy=(y0+y1)/2,span=x1-x0,dy=y1-y0,dir=span>=0?1:-1;
+   const rx=Math.abs(span)*.49*remain,ry=Math.min(H*.065,Math.abs(span)*.09)*Math.pow(remain,.75);
+   const fade=clamp((1-u)*3),a=Math.min(1,.70+charge*.3)*fade;
+   const point=(q,j=0)=>[cx+dir*rx*Math.sin(q),cy+ry*Math.sin(2*q)*(.9+j*.02)+dy*.49*remain*Math.sin(q)];
+   // The luminous curves themselves contract: no persistent full-length beam.
+   for(let j=0;j<7;j++){const pts=[];for(let i=0;i<=150;i++){const q=i/150*2*pi,[x,y]=point(q,j);pts.push([x,y+Math.sin(q*7+elapsed*.014+j)*S*1.6*remain])}line(pts,color("blue",0),8,a*.13,16);line(pts,color("blue",j%3===0?3:2),j%3===0?2.2:1.3,a*.83,12)}
+   for(let j=0;j<3;j++){const head=elapsed*.011+j*2*pi/3;for(let k=0;k<24;k++){const q=head-k*.05,opacity=a*(1-k/24)**1.5;line([point(q),point(q+.05)],"#008cff",6,opacity*.7,15);line([point(q),point(q+.05)],"#8beeff",2.4,opacity,9)}const [x,y]=point(head);glow(x,y,10*S*Math.sqrt(remain),"blue",a*.9)}
+   for(let i=0;i<20;i++){const [x,y]=point(elapsed*.008+i*2*pi/20);glow(x,y,(2+i%3)*S*Math.sqrt(remain),"blue",a*.58)}
+   // The light at both original extremities disappears first.
+   const endpointFade=1-clamp((elapsed-P.retract)/240);
+   if(endpointFade>0){
+    const beam=[[hx,hy],[hx+(cx-hx)*.30,hy+(cy-hy)*.30],[hx+(cx-hx)*.48,hy+(cy-hy)*.48]];
+    line(beam,"#008dff",19,endpointFade*.55,18);line(beam,"#70dfff",8,endpointFade*.9,12);line(beam,"#ffffff",3,endpointFade,6);
+    glow(hx,hy,36*S,"blue",endpointFade*.8);glow(foe-dir*9*S,fy,55*S,"blue",endpointFade*.85);
+    for(let i=0;i<48;i++){const q=e.seeds[i%e.seeds.length],v=(elapsed*.0035+i*.173)%1,th=q[0],rr=(8+v*(45+q[1]*75))*S,dx=Math.cos(th)*rr,ddy=Math.sin(th)*rr+v*v*18*S,tail=(7+q[2]*18)*(1-v)*S;line([[foe+dx-Math.cos(th)*tail,fy+ddy-Math.sin(th)*tail],[foe+dx,fy+ddy]],i%4===0?"#9deaff":"#ffcb78",1.9,endpointFade*(1-v),7)}
+   }
+   if(u>.75)glow(cx,cy,20*S*remain,"blue",a);
+   return
   }
   if(e.kind==="super"){
    const hand=handPoint();
@@ -2173,7 +2232,7 @@ function respond(value,expired=false){
  if(value!==q.answer&&defending){state.hp=Math.max(0,state.hp-15);animateCounter(false,15);stats();feedback("Le robot te touche. "+q.text+" = "+q.answer,"bad");transition=setTimeout(()=>{if(state.phase==="animating"){if(state.hp<=0)finish();else nextQuestion()}},1750);return} if(value!==q.answer){sound("bad");feedback("Réessaie : "+q.text,"bad");state.phase=defending?"defense":"question";$("answer").value="";showCalc(q,defending?"guard":"normal",defending);controls(true);if(state.timed){state.deadline=performance.now()+budget;timer=setInterval(tick,80)}focus();return}
  count++;state.good++;state.combo=count;state.best=Math.max(state.best,count);state.energy=count*20;state.xp+=10;
  if(defending){sound("good");state.guards++;animateCounter(true,0);chainTimers.push(setTimeout(()=>{if(state.phase!=="animating")return;const dmg=duelDamage();animateMove("punch",dmg);chainTimers.push(setTimeout(()=>{if(state.phase==="animating"){state.enemy-=dmg;stats()}},350))},1500))}
- else if(count===5){let dmg=duelDamage();setPose(selectedHero==="mat"?"guard":"waveGather");awakeningFX.start();sound("charge");chainTimers.push(setTimeout(()=>{if(state.phase!=="animating")return;awakeningFX.stop();setPose("punch");posePlayer.play("mat",[[0,"waveGather"],[350,"waveMid"],[670,"wave"],[1250,"waveRecover"],[2050,"guard"]],"wave");posePlayer.play("robot",[[0,"robotGuard"],[670,"robotGuard"],[790,"robotRecoil"],[830,"robotFly"],[1120,"robotSlide"],[1440,round===3?"robotDown":"robotRecover"],[2050,round===3?"robotDown":"robotGuard"]],"robotGuard");nodes.mat.className="sprite mat";nodes.arena.dataset.cinematic="1";nodes.robot.className="sprite robot "+(round===3?"ultimateKO":"hit");arcadeFX.trigger("super",.47,.46);burst(47,46,"final");if(selectedHero!=="mat")showTag(hero().ultimate.toUpperCase()+" !");else nodes.tag.className="attack-tag";sound("special");chainTimers.push(setTimeout(()=>{if(state.phase==="animating"){state.enemy=Math.max(0,state.enemy-dmg);stats();sound("ultimateImpact")}},670));showDamage(dmg)},awakeningFX.duration))}
+ else if(count===5){let dmg=duelDamage();setPose(selectedHero==="mat"?"guard":"waveGather");awakeningFX.start();sound("charge");chainTimers.push(setTimeout(()=>{if(state.phase!=="animating")return;awakeningFX.stop();setPose("punch");posePlayer.play("mat",selectedHero==="mat"?MATHEO_SUPER_FRAMES:[[0,"waveGather"],[350,"waveMid"],[670,"wave"],[1250,"waveRecover"],[2050,"guard"]],"wave");posePlayer.play("robot",[[0,"robotGuard"],[670,"robotGuard"],[790,"robotRecoil"],[830,"robotFly"],[1120,"robotSlide"],[1440,round===3?"robotDown":"robotRecover"],[2050,round===3?"robotDown":"robotGuard"]],"robotGuard");nodes.mat.className="sprite mat";nodes.arena.dataset.cinematic="1";nodes.robot.className="sprite robot "+(round===3?"ultimateKO":"hit");arcadeFX.trigger("super",.47,.46);burst(47,46,"final");if(selectedHero!=="mat")showTag(hero().ultimate.toUpperCase()+" !");else nodes.tag.className="attack-tag";sound("special");chainTimers.push(setTimeout(()=>{if(state.phase==="animating"){state.enemy=Math.max(0,state.enemy-dmg);stats();sound("ultimateImpact")}},670));showDamage(dmg)},awakeningFX.duration))}
  else {let move=moves[state.attackCount++%moves.length],dmg=duelDamage();animateMove(move,dmg);chainTimers.push(setTimeout(()=>{if(state.phase==="animating"){state.enemy-=dmg;stats()}},350))}
  stats();feedback("Bravo ! "+count+" / 5","good");$("questionLabel").textContent=names[round]+" · "+count+"/5";
  transition=setTimeout(()=>{if(state.phase!=="animating")return;if(count===5)advanceRound();else nextQuestion()},defending?3200:(count===5?2400+awakeningFX.duration:1650));
@@ -2218,7 +2277,7 @@ function respondCinematic(value,expired=false){
  state.good++;state.combo++;state.best=Math.max(state.best,state.combo);state.energy=Math.min(100,state.combo*20);state.xp+=20;state.phase="cinemaMove";state.step++;renderSequence(true);stats();
  if(state.step===1){setPose("block");posePlayer.parry();nodes.mat.classList.add("poseBlock");nodes.robot.classList.add("poseBlocked");arcadeFX.trigger("parry",.43,.48);burst(43,48,"guard");sound("block");showTag("PARADE RÉUSSIE !");feedback("Parade parfaite !","good");transition=setTimeout(()=>{if(state.phase==="cinemaMove")cinematicStage("Le robot tente un coup de pied !")},950)}
  else if(state.step===2){setPose("duck");posePlayer.play("mat",[[0,"guard"],[100,"duck"],[350,"backStep"],[620,"duck"],[900,"guard"]],"duck");posePlayer.play("robot",[[0,"robotKick"],[280,"robotKnee"],[550,"robotRecover"],[900,"robotGuard"]],"robotKick");nodes.mat.className="sprite mat groundDodge";sound("whoosh");showTag("ESQUIVE RÉUSSIE !");feedback(hero().name+" esquive le coup au sol !","good");transition=setTimeout(()=>{if(state.phase==="cinemaMove")cinematicStage("Dernier calcul : libère ton pouvoir !")},1550)}
- else{setPose(selectedHero==="mat"?"guard":"waveGather");awakeningFX.start();sound("charge");chainTimers.push(setTimeout(()=>{if(state.phase!=="cinemaMove")return;awakeningFX.stop();setPose("punch");posePlayer.attack("wave");nodes.mat.className="sprite mat wave";nodes.robot.className="sprite robot hit";nodes.infinity.className="infinity-effect show";nodes.flash.classList.add("show");nodes.arena.classList.add("superShake");arcadeFX.trigger("super",.47,.46);burst(47,46,"final");if(selectedHero!=="mat")showTag(hero().ultimate.toUpperCase()+" !");else nodes.tag.className="attack-tag";$("arcadeTitle").textContent=selectedHero==="mat"?"":hero().symbol+" "+hero().ultimate.toUpperCase();nodes.combo.textContent="5 × COMBO !";nodes.combo.classList.add("show");const dmg=120;state.enemy=Math.max(0,state.enemy-dmg);if(state.enemy===0){nodes.robot.className="sprite robot ultimateKO";posePlayer.play("robot",[[0,"robotGuard"],[670,"robotGuard"],[790,"robotRecoil"],[830,"robotFly"],[1120,"robotSlide"],[1440,"robotDown"],[2350,"robotDown"]],"robotDown")}state.superCount++;state.xp+=50;sound("special");chainTimers.push(setTimeout(()=>{if(state.phase==="cinemaMove")sound("ultimateImpact")},670));showDamage(dmg);feedback("5 calculs justes ! Attaque ultime : −"+dmg+" PV !","good");stats();transition=setTimeout(()=>{if(state.phase!=="cinemaMove")return;state.combo=0;state.energy=0;stats();nextQuestion()},2400)},awakeningFX.duration))}
+ else{setPose(selectedHero==="mat"?"guard":"waveGather");awakeningFX.start();sound("charge");chainTimers.push(setTimeout(()=>{if(state.phase!=="cinemaMove")return;awakeningFX.stop();setPose("punch");if(selectedHero==="mat")posePlayer.play("mat",MATHEO_SUPER_FRAMES,"wave");else posePlayer.attack("wave");nodes.mat.className=selectedHero==="mat"?"sprite mat":"sprite mat wave";nodes.robot.className="sprite robot hit";nodes.infinity.className=selectedHero==="mat"?"infinity-effect":"infinity-effect show";nodes.flash.classList.add("show");nodes.arena.classList.add("superShake");arcadeFX.trigger("super",.47,.46);burst(47,46,"final");if(selectedHero!=="mat")showTag(hero().ultimate.toUpperCase()+" !");else nodes.tag.className="attack-tag";$("arcadeTitle").textContent=selectedHero==="mat"?"":hero().symbol+" "+hero().ultimate.toUpperCase();nodes.combo.textContent="5 × COMBO !";nodes.combo.classList.add("show");const dmg=120;state.enemy=Math.max(0,state.enemy-dmg);if(state.enemy===0){nodes.robot.className="sprite robot ultimateKO";posePlayer.play("robot",[[0,"robotGuard"],[670,"robotGuard"],[790,"robotRecoil"],[830,"robotFly"],[1120,"robotSlide"],[1440,"robotDown"],[2350,"robotDown"]],"robotDown")}state.superCount++;state.xp+=50;sound("special");chainTimers.push(setTimeout(()=>{if(state.phase==="cinemaMove")sound("ultimateImpact")},670));showDamage(dmg);feedback("5 calculs justes ! Attaque ultime : −"+dmg+" PV !","good");stats();transition=setTimeout(()=>{if(state.phase!=="cinemaMove")return;state.combo=0;state.energy=0;stats();nextQuestion()},2400)},awakeningFX.duration))}
 }
 function robotDestruction(){
  const robot=nodes.robot,world=$("fightWorld"),r=robot.getBoundingClientRect(),w=world.getBoundingClientRect();
