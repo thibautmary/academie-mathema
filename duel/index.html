@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a1428">
-<title>MATHEMA – Duel V119</title>
+<title>MATHEMA – Duel V120</title>
 <style>
 :root{color-scheme:dark;--navy:#081224;--panel:#101e34;--gold:#e9bd67;--cream:#f6ead1;--blue:#35bbff;--red:#fa5e66;--muted:#9facbf}
 *{box-sizing:border-box}
@@ -1606,40 +1606,6 @@ const arcadeFX=(()=>{
 /* V34: medium-shot cinematic, iris-sized light and a four-cel professor sequence. */
 /* V34: medium-shot cinematic, iris-sized light and a four-cel professor sequence. */
 /* Sphère de l'Infini : une enveloppe lumineuse transparente, centrée sur le corps. */
-function paintMatheoSphere(g,cx,ground,r,t,H){
- const a=Math.min(1,t/.40),e=a*a*(3-2*a),pulse=1+.008*Math.sin(t*26);
- const R=r*(.86+.14*e)*pulse,rx=R*.96,ry=R*1.04,cy=ground-ry;
- const alpha=.24+.76*e;
- g.save();g.lineCap='round';g.lineJoin='round';
- // Floor contact: the dome grows from the same planted feet, never floats.
- g.save();g.translate(cx,ground);g.scale(1,.17);
- const floor=g.createRadialGradient(0,0,R*.15,0,0,R*1.45);
- floor.addColorStop(0,'rgba(70,174,255,.06)');floor.addColorStop(.71,'rgba(36,135,255,.20)');floor.addColorStop(.88,'rgba(109,230,255,.52)');floor.addColorStop(1,'rgba(30,123,255,0)');
- g.globalAlpha=alpha;g.fillStyle=floor;g.beginPath();g.arc(0,0,R*1.45,0,Math.PI*2);g.fill();
- for(let j=0;j<4;j++){g.shadowColor='#12bcff';g.shadowBlur=H*.02;g.strokeStyle=j%2?'#e1fbff':'#43d3ff';g.lineWidth=Math.max(1,H*.003);g.beginPath();g.arc(0,0,R*(.66+j*.22+.025*Math.sin(t*15-j)),0,Math.PI*2);g.stroke()}g.restore();
- // Continuous tinted volume, refractive rim and glossy reflections.
- g.save();g.translate(cx,cy);g.scale(rx,ry);g.beginPath();g.arc(0,0,1,0,Math.PI*2);g.clip();
- let shell=g.createRadialGradient(-.12,-.20,.04,0,0,1.02);
- shell.addColorStop(0,'rgba(74,157,255,.13)');shell.addColorStop(.46,'rgba(33,115,255,.16)');shell.addColorStop(.69,'rgba(39,155,255,.27)');shell.addColorStop(.85,'rgba(47,185,255,.42)');shell.addColorStop(.94,'rgba(103,221,255,.79)');shell.addColorStop(.98,'rgba(218,252,255,.94)');shell.addColorStop(1,'rgba(48,182,255,.5)');
- g.globalAlpha=alpha;g.fillStyle=shell;g.fillRect(-1,-1,2,2);
- // Large soft specular crescent and inner refraction give a physical bubble.
- let sheen=g.createLinearGradient(-1,-.8,.8,.9);sheen.addColorStop(0,'rgba(240,253,255,.83)');sheen.addColorStop(.34,'rgba(122,225,255,.23)');sheen.addColorStop(.70,'rgba(39,151,255,0)');sheen.addColorStop(1,'rgba(175,242,255,.38)');
- g.fillStyle=sheen;g.beginPath();g.arc(0,0,.965,3.54,5.08);g.quadraticCurveTo(-.25,-.82,-.66,-.42);g.quadraticCurveTo(-.88,-.10,-.91,-.38);g.closePath();g.fill();
- g.strokeStyle='rgba(179,235,255,.23)';g.lineWidth=.014;
- for(let j=0;j<3;j++){g.beginPath();g.ellipse(0,0,.37+j*.20,.95,.16,0,Math.PI*2);g.stroke()}
- for(let j=0;j<46;j++){const v=j*2.399+t*1.8,rr=.18+.74*((Math.sin(j*12.98)+1)/2);g.globalAlpha=alpha*(.22+.78*Math.pow(Math.sin(j+t*14),2));g.fillStyle=j%4?'#6edcff':'#eafcff';g.beginPath();g.arc(Math.cos(v)*rr,Math.sin(v)*rr,j%4?.005:.012,0,Math.PI*2);g.fill()}
- g.restore();
- g.globalAlpha=alpha;g.shadowColor='#169aff';g.shadowBlur=H*.026;
- for(const [w,color] of [[H*.023,'#168aff60'],[H*.013,'#2fb7ffb8'],[H*.006,'#8de6ff'],[H*.0022,'#efffff']]){g.lineWidth=Math.max(1,w);g.strokeStyle=color;g.beginPath();g.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);g.stroke()}
- g.shadowBlur=H*.009;g.strokeStyle='#e7fcff';g.lineWidth=H*.008;g.beginPath();g.ellipse(cx,cy,rx*.957,ry*.96,0,3.54,4.55);g.stroke();
- // Orbiting bands pass behind and in front of the transparent shell.
- for(let j=0;j<3;j++){const v=-.62+j*.62+.075*Math.sin(t*10+j),y=cy+ry*v,rad=rx*Math.sqrt(1-v*v)*1.15,ey=rad*.16;
-  g.globalAlpha=alpha*.48;g.strokeStyle='#34baff';g.lineWidth=H*.003;g.beginPath();g.ellipse(cx,y,rad,ey,0,Math.PI,2*Math.PI);g.stroke();
-  g.globalAlpha=alpha;g.shadowBlur=H*.012;g.strokeStyle='#6be1ff';g.lineWidth=H*.0045;g.beginPath();g.ellipse(cx,y,rad,ey,0,0,Math.PI);g.stroke();g.strokeStyle='#e9ffff';g.lineWidth=H*.0018;g.beginPath();g.ellipse(cx,y,rad,ey,0,.19,1.38);g.stroke()
- }
- g.restore();
-}
-
 const awakeningFX=(()=>{
  const canvas=$("awakeningCanvas"),g=canvas.getContext("2d");
  const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1666,7 +1632,7 @@ const awakeningFX=(()=>{
  let raf=0,started=0,active=false;
  const duration=()=>selectedHero==="mat"?1850:2600;
  function stop(){if(raf)cancelAnimationFrame(raf);raf=0;canvas.hidden=true;active=false}
- function start(protection=false,immediate=false){
+ function start(){
   stop();if(!g)return;
   const h=hero(),id=selectedHero,sequence=id==="prof"?professor:[{...faces[id],until:1.01}];sequence.forEach(f=>image(f.sprite));
   if(id!=="mat"){for(const stage of ["guard","charge","cast"]){const key=id+":"+stage;if(!prepared.has(key)){const im=new Image();im.src=heroAssets[id][stage];prepared.set(key,im)}}}
@@ -1679,20 +1645,6 @@ const awakeningFX=(()=>{
     const w=Math.round(W*d),hh=Math.round(H*d);
     if(canvas.width!==w||canvas.height!==hh){canvas.width=w;canvas.height=hh}
     g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);
-    if(id==="mat"&&protection){
-      // A shield remains live for the complete defence, not a timed cinematic.
-      const cr=canvas.getBoundingClientRect(),hr=Element.prototype.getBoundingClientRect.call(nodes.mat),world=$("fightWorld"),wr=world.getBoundingClientRect();
-      const ground=(wr.top+arenaScene.floorY()*wr.height/Math.max(1,world.clientHeight)-cr.top)*H/Math.max(1,cr.height);
-      let cx=(hr.left+hr.width*.5-cr.left)*W/Math.max(1,cr.width),r=Math.max(H*.19,hr.height*.52*H/Math.max(1,cr.height));
-      if(world.classList.contains("matheo-parade-active")){
-        // The paired climbing-free combat cels are painted in their own registered coordinate space.
-        const k=.78*Math.min(world.clientWidth/1280,world.clientHeight/720),x=(world.clientWidth-1280*k)*.5+410*k;
-        cx=(wr.left+x*wr.width/Math.max(1,world.clientWidth)-cr.left)*W/Math.max(1,cr.width);
-        r=334*.86*.64*k*wr.height/Math.max(1,world.clientHeight)*H/Math.max(1,cr.height);
-      }
-      paintMatheoSphere(g,cx,ground,r,reduced?1:age+(immediate?1:0),H);
-      raf=requestAnimationFrame(frame);return;
-    }
     if(id==="mat"&&state.phase!=="setup"){
       // Ultimate: a concentrated charge in Mathéo's hands, not the defensive bubble.
       const cr=canvas.getBoundingClientRect(),hr=Element.prototype.getBoundingClientRect.call(nodes.mat);
@@ -1876,7 +1828,7 @@ function nextQuestion(){
  $("hintBtn").hidden=round!==0;$("hintText").hidden=true;$("answer").value="";
  showCalc(state.question,defending?"guard":"normal",defending);
  $("controls").classList.toggle("defending",defending);
- if(defending){closeDefense();setRobot(defensePrepPose());nodes.shield.className="shield";$("robotCharge").hidden=false;if(selectedHero==="mat")awakeningFX.start(true);}
+ if(defending){closeDefense();setRobot(defensePrepPose());nodes.shield.className="shield";$("robotCharge").hidden=false;}
  controls(true);stats();feedback(round===0?"Prends ton temps. Une astuce est disponible.":"Réussis cinq calculs !");
  state.duration=durations[round];if(state.timed){if(count===0&&budget<=0)budget=state.duration;state.deadline=performance.now()+budget;tick();if(canAnswer())timer=setInterval(tick,80)}else{$("clock").textContent="∞";$("timerfill").style.width="100%"}focus();
 }
@@ -2122,7 +2074,7 @@ let defenseTurn=0;
 function closeDefense(){nodes.robot.classList.add("close-defense");nodes.robot.style.setProperty("--defense-travel","1");nodes.robot.style.setProperty("--punch-lean","0")}
 function animateCounter(block,damage){
  clearFX();closeDefense();const kind=defenseTurn++%(selectedHero==="mat"?7:3);
- if(selectedHero==="mat"){awakeningFX.start(true,true);chainTimers.push(setTimeout(()=>awakeningFX.stop(),block?1490:[300,350,420,420,420,440,400][kind]))}
+
   // V71: esquive puis riposte visuelle, sans modifier les règles de dégâts.
   if(selectedHero==="mat"&&kind===6){
    posePlayer.play("robot",block?[[0,"robotGuard"],[130,"robotWind"],[270,"robotMid"],[400,"robotPunch"],[570,"robotRecover"],[820,"robotRecoil"],[980,"robotSlide"],[1150,"robotRecover"],[1450,"robotGuard"]]:[[0,"robotWind"],[270,"robotMid"],[400,"robotPunch"],[700,"robotRecover"],[1000,"robotGuard"]],"robotGuard");
@@ -2229,7 +2181,7 @@ function respond(value,expired=false){
 
 function startDefense(){
  clearInterval(timer);timer=null;state.phase="defense";state.guardStreak=0;state.defenseTotal++;state.duration=[18000,15000,12000][state.level-1];state.deadline=performance.now()+state.duration;state.sequence=trio(state.level===3?2:1).slice(0,2);
- clearFX();setPose("guard");setRobot("robotWind");nodes.robot.classList.add("charging");nodes.shield.className=selectedHero==="mat"?"shield":"shield charging";if(selectedHero==="mat")awakeningFX.start(true);nodes.shield.style.setProperty("--shield-progress","0");$("robotCharge").hidden=false;showTag("CHARGE TON BOUCLIER","guard");defenseQuestion("Deux bonnes réponses de suite avant 100 % !");controls(true);stats();tick();timer=setInterval(tick,80)
+ clearFX();setPose("guard");setRobot("robotWind");nodes.robot.classList.add("charging");nodes.shield.className=selectedHero==="mat"?"shield":"shield charging";nodes.shield.style.setProperty("--shield-progress","0");$("robotCharge").hidden=false;showTag("CHARGE TON BOUCLIER","guard");defenseQuestion("Deux bonnes réponses de suite avant 100 % !");controls(true);stats();tick();timer=setInterval(tick,80)
 }
 function defenseQuestion(msg,kind=""){
  state.defenseQuestion=state.sequence[state.guardStreak];showCalc(state.defenseQuestion,"guard",true);$("questionLabel").textContent="Défense";$("question").textContent="Protège-toi !";$("answer").value="";showDefense(true);renderSequence();nodes.shield.style.setProperty("--shield-progress",String(state.guardStreak/2));feedback(msg,kind);focus()
@@ -2253,7 +2205,7 @@ function startCinematic(){
 }
 function cinemaBase(){clearFX();nodes.arena.dataset.cinematic="1";}
 function cinematicStage(message){
- state.phase="cinematic";cinemaBase();const q=state.sequence[state.step];if(selectedHero==="mat"&&state.step<2)awakeningFX.start(true);
+ state.phase="cinematic";cinemaBase();const q=state.sequence[state.step];
  if(state.step===0){setPose("guard");setRobot("robotPunch");posePlayer.threat("punch");nodes.robot.classList.add("posePunch");showCalc(q,"punch",true);showTag("PARE LE POING","warn")}
  else if(state.step===1){setPose("guard");setRobot("robotKick");posePlayer.threat("kick");nodes.robot.classList.add("poseKick");showCalc(q,"kick",true);showTag("ESQUIVE LE COUP DE PIED","warn")}
  else{setPose("guard");setRobot("robotGuard");showCalc(q,"back");showTag("LIBÈRE TON POUVOIR !")}
@@ -2492,5 +2444,5 @@ $("ariaLessonNext").onclick=()=>{$("ariaLesson").hidden=true;guidedQuestion()};$
 .arena .floatingcalc .calc-choices{gap:6px}.arena .floatingcalc .calc-choices button{flex:0 1 72px;max-width:72px;padding:4px 7px;min-height:0;font-size:clamp(12px,1.8vw,19px);line-height:1.15}.arena .floatingcalc{padding-bottom:7px}
 
 .arena-fullscreen{position:absolute;z-index:30;right:12px;bottom:12px;padding:7px 10px;background:#081525e8;color:#fff4d4;border:1px solid #c6a567;border-radius:5px;font-size:12px;cursor:pointer}.arena:fullscreen{width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;min-height:0!important;margin:0!important;border:0!important;border-radius:0!important;background-color:#080d16}.arena:fullscreen .floatingcalc{bottom:3%!important;width:min(420px,65%)}.arena-voice{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;color:#d9e8f7;font-size:11px;font-weight:500;line-height:1.2;text-shadow:none;white-space:normal}.arena-voice input{width:13px;height:13px;accent-color:#36a9ff;margin:0}.arena-voice small{flex-basis:100%;font-size:10px;color:#d7e8ff}.arena-voice small:empty{display:none}
-</style><script>document.getElementById("arenaFullscreen").addEventListener("click",async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.getElementById("arena").requestFullscreen()}catch(e){alert("Plein écran indisponible. Essaie F11.")}});document.addEventListener("fullscreenchange",()=>{document.getElementById("arenaFullscreen").textContent=document.fullscreenElement?"⛶ Quitter":"⛶ Plein écran";window.dispatchEvent(new Event("resize"))});</script><script>document.querySelectorAll("#team102 button").forEach(b=>b.addEventListener("click",()=>document.getElementById("team102").classList.add("chosen")));new MutationObserver(()=>{if(!document.getElementById("setup").hidden)document.getElementById("team102").classList.remove("chosen")}).observe(document.getElementById("setup"),{attributes:true,attributeFilter:["hidden"]});</script><script>(()=>{const d=document.getElementById("drawer106"),o=document.getElementById("options106"),extra=document.getElementById("extra106");const toggle=v=>{d.hidden=!v;o.setAttribute("aria-expanded",String(v))};o.onclick=()=>toggle(d.hidden);document.getElementById("close106").onclick=()=>toggle(false);document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!d.hidden)toggle(false)});for(const id of ["previewPower","guidedStart","guidedBtn"]){const b=document.getElementById(id);if(b)extra.append(b)}const actions=document.getElementById("actions99");for(const b of [...actions.querySelectorAll("button:not(#start)")])extra.append(b);for(const id of ["sound","view3d"]){const b=document.getElementById(id);if(b){const c=document.createElement("button");c.type="button";c.className="secondary wide";c.textContent=b.textContent;c.onclick=()=>{b.click();c.textContent=b.textContent};extra.append(c)}}const a=document.createElement("a");a.href="../apercu-accueil.html";a.className="secondary wide";a.textContent="← Académie";extra.append(a);document.getElementById("start").addEventListener("click",()=>{if(!document.getElementById("setup").hidden&&document.getElementById("tableError").textContent)toggle(true)});new MutationObserver(()=>{if(document.getElementById("setup").hidden)toggle(false)}).observe(document.getElementById("setup"),{attributes:true,attributeFilter:["hidden"]})})();</script><script src="assets/rafale-v108.js"></script><script src="assets/combo-v117.js"></script><script src="assets/combo-side-v115.js"></script><script src="assets/parade-game-v119.js"></script></body>
+</style><script>document.getElementById("arenaFullscreen").addEventListener("click",async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.getElementById("arena").requestFullscreen()}catch(e){alert("Plein écran indisponible. Essaie F11.")}});document.addEventListener("fullscreenchange",()=>{document.getElementById("arenaFullscreen").textContent=document.fullscreenElement?"⛶ Quitter":"⛶ Plein écran";window.dispatchEvent(new Event("resize"))});</script><script>document.querySelectorAll("#team102 button").forEach(b=>b.addEventListener("click",()=>document.getElementById("team102").classList.add("chosen")));new MutationObserver(()=>{if(!document.getElementById("setup").hidden)document.getElementById("team102").classList.remove("chosen")}).observe(document.getElementById("setup"),{attributes:true,attributeFilter:["hidden"]});</script><script>(()=>{const d=document.getElementById("drawer106"),o=document.getElementById("options106"),extra=document.getElementById("extra106");const toggle=v=>{d.hidden=!v;o.setAttribute("aria-expanded",String(v))};o.onclick=()=>toggle(d.hidden);document.getElementById("close106").onclick=()=>toggle(false);document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!d.hidden)toggle(false)});for(const id of ["previewPower","guidedStart","guidedBtn"]){const b=document.getElementById(id);if(b)extra.append(b)}const actions=document.getElementById("actions99");for(const b of [...actions.querySelectorAll("button:not(#start)")])extra.append(b);for(const id of ["sound","view3d"]){const b=document.getElementById(id);if(b){const c=document.createElement("button");c.type="button";c.className="secondary wide";c.textContent=b.textContent;c.onclick=()=>{b.click();c.textContent=b.textContent};extra.append(c)}}const a=document.createElement("a");a.href="../apercu-accueil.html";a.className="secondary wide";a.textContent="← Académie";extra.append(a);document.getElementById("start").addEventListener("click",()=>{if(!document.getElementById("setup").hidden&&document.getElementById("tableError").textContent)toggle(true)});new MutationObserver(()=>{if(document.getElementById("setup").hidden)toggle(false)}).observe(document.getElementById("setup"),{attributes:true,attributeFilter:["hidden"]})})();</script><script src="assets/rafale-v108.js"></script><script src="assets/combo-v117.js"></script><script src="assets/combo-side-v115.js"></script><script src="assets/parade-game-v118.js"></script></body>
 </html>
