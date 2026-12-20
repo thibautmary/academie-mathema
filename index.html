@@ -868,6 +868,27 @@ html:has(#epreuve-ari:not([hidden]) #ari-valider:not([hidden])):not(:has(#ari01-
 html:has(#epreuve-ari:not([hidden]) #ari-valider:not([hidden])):not(:has(#ari01-module)) body #epreuve-ari #ari-passer{background:transparent;border:1px solid #a48a55;color:#fff4dc}
 html:has(#epreuve-ari:not([hidden]) #ari-valider:not([hidden])):not(:has(#ari01-module)) body #epreuve-ari #ari-message{font-size:calc(var(--aria-w)*.01);color:#fff4dc;min-height:1.2em}
 }
+
+/* Parcours Ari : même fiche, centrée et ajustée à un écran. */
+html:has(#epreuve-ari:not([hidden]) #ari-bilan[data-vue="parcours"]),html:has(#epreuve-ari:not([hidden]) #ari-bilan[data-vue="parcours"]) body{height:100%;min-height:0;overflow:hidden!important;overscroll-behavior:none}
+html:has(#epreuve-ari:not([hidden]) #ari-bilan[data-vue="parcours"]) body > main{height:100%}
+html:has(#epreuve-ari:not([hidden]) #ari-bilan[data-vue="parcours"]) body #epreuve-ari{position:fixed;left:var(--test-center-x,50%);top:var(--test-center-y,50%);transform:translate(-50%,-50%) scale(var(--test-scale,1));transform-origin:center;width:min(1240px,calc(100vw - 28px));max-width:none;margin:0;padding:clamp(8px,1.8vh,20px)}
+#ari-parcours{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px 10px;align-items:stretch}
+#ari-parcours>:not(article){grid-column:1/-1}
+#ari-parcours .bilan-retour{justify-self:start;min-width:0;margin:0;padding:7px 12px;font-size:14px}
+#ari-parcours h3{margin:2px 0;line-height:1.15;font-size:clamp(18px,2.4vh,24px)}
+#ari-parcours p{margin:2px 0;font-size:14px;line-height:1.3}
+#ari-parcours .ari-bilan-note{font-size:13px}
+#ari-parcours .ari-ressource{padding:9px 11px;margin:0;min-width:0}
+#ari-parcours h4{font-size:16px;line-height:1.2;margin:0 0 3px}
+#ari-parcours small{font-size:12px;line-height:1.25;margin-top:3px}
+#ari-parcours .ari01-launch{margin:6px 0 0;padding:8px;line-height:1.15;font-size:14px}
+#ari-parcours details li{font-size:14px;line-height:1.3;margin:3px 0}
+#ari-parcours details ul{margin:5px 0;padding-left:22px}
+@media(min-width:650px){#ari-parcours details ul{columns:2;column-gap:20px}#ari-parcours details li{break-inside:avoid}}
+@media(max-width:1000px){#ari-parcours{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:580px){#ari-parcours{grid-template-columns:minmax(0,1fr)}}
+
 </style>
 </head>
 
@@ -3145,7 +3166,6 @@ function afficherVueBilanAri(vue="resume"){
     racine.dataset.vue=parcours?"parcours":"resume";
     racine.querySelector(".bilan-resume").hidden=parcours;
     document.getElementById("ari-parcours").hidden=!parcours;
-    if(parcours)requestAnimationFrame(()=>document.getElementById("ari-parcours")?.scrollIntoView({block:"start",behavior:"auto"}));
 }
 
 /* Navigation dans l'épreuve d'Ari */
@@ -3300,12 +3320,12 @@ document.getElementById("ari-passer")
 /* Ajuster l'encadré à la hauteur disponible (y compris clavier mobile). */
 (()=>{
  const card=document.getElementById("epreuve-ari"),validate=document.getElementById("ari-valider");
- const active=()=>!card.hidden&&(!validate.hidden||!!card.querySelector('#ari-bilan[data-vue="resume"]'))&&!card.querySelector("#ari01-module");
+ const active=()=>!card.hidden&&(!validate.hidden||!!card.querySelector("#ari-bilan"))&&!card.querySelector("#ari01-module");
  let queued=false,wasActive=false;
  function fit(){
    queued=false;
    if(!active()){
-     if(wasActive){card.style.removeProperty("--test-scale");card.style.removeProperty("--test-center-x");card.style.removeProperty("--test-center-y");if(card.querySelector('#ari-bilan[data-vue="parcours"]'))document.getElementById("ari-parcours")?.scrollIntoView({block:"start",behavior:"auto"});}
+     if(wasActive){card.style.removeProperty("--test-scale");card.style.removeProperty("--test-center-x");card.style.removeProperty("--test-center-y");}
      wasActive=false;return;
    }
    wasActive=true;
