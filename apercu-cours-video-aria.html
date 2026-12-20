@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101b30"><title>Cours vidéo d’Aria — MATHEMA (aperçu)</title>
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{display:grid;place-items:center;overflow:hidden;background:#101b30;color:#fff4dc;font-family:system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:-12px;background:url('formation-aria-paysage.webp') center/cover no-repeat;filter:blur(18px) brightness(.5)}
+.room{position:relative;width:min(100vw,177.68dvh);height:min(100dvh,56.28vw);background:url('formation-aria-paysage.webp') center/100% 100% no-repeat;container-type:size}
+.header{position:absolute;top:2%;left:2%;right:2%;display:flex;align-items:center;justify-content:space-between;gap:12px;z-index:3;pointer-events:none}
+.header a,.header span{pointer-events:auto;background:#101b30e8;border:1px solid #d5ad59;border-radius:8px;color:#ffe5a7;padding:clamp(4px,.75cqw,12px);font-size:clamp(11px,1.05cqw,19px);text-decoration:none;font-weight:650}
+.board{position:absolute;left:36%;right:14%;top:22%;bottom:36.4%;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:clamp(3px,.8cqh,8px);padding:clamp(4px,1.1cqw,20px);background:#101b30ed;border:1px solid #d5ad5966;border-radius:8px;overflow:auto;scrollbar-width:thin}
+h1,h2,p{margin:0}h1{font:700 clamp(15px,2.1cqw,36px)/1.14 Georgia,serif;color:#ffdd85}h2{font-size:clamp(13px,1.62cqw,26px);line-height:1.15}p,.step{font-size:clamp(10px,1.05cqw,17px);line-height:1.3}.step{color:#e8c77d;font-weight:700}
+.options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(4px,.55cqw,10px)}
+button,.file{display:inline-flex;align-items:center;justify-content:center;font:700 clamp(10px,1.1cqw,20px)/1.2 system-ui,sans-serif;padding:clamp(5px,.7cqh,11px) clamp(5px,.7cqw,14px);border:1px solid #d5ad59;background:#233b5c;border-radius:7px;color:#fff4dc;cursor:pointer;text-align:center;min-height:0}
+button:disabled{opacity:.55;cursor:not-allowed}button:focus-visible,.file:focus-within,a:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.option[aria-pressed=true]{background:#765b31;color:#fff4df;box-shadow:0 0 0 2px #ffd879 inset}
+.primary,.file{background:linear-gradient(100deg,#ffe4a0,#d3a54c);color:#15233a;font-weight:800}
+.feedback{color:#ffdc87;min-height:1.3em}.feedback.good{color:#9df2b2}.actions{display:flex;justify-content:center;flex-wrap:wrap;gap:6px}.actions button,.actions .file{flex:1}
+.file input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.videoLayer{position:absolute;inset:0;background:#03070d;z-index:2;display:grid;place-items:center}.videoLayer[hidden]{display:none}.videoLayer video{width:100%;height:100%;object-fit:contain}
+.videoControls{position:absolute;bottom:2%;left:2%;z-index:3;display:flex;gap:8px;flex-wrap:wrap}.videoControls button{background:#101b30eb}
+[hidden]{display:none!important}.subtle{color:#d5c5a5}.finish-link{color:#ffe5a7}
+@media(orientation:portrait){body::before{background-image:url('formation-aria-portrait.webp')}.room{width:100vw;height:100dvh;background:url('formation-aria-portrait.webp') center/cover no-repeat}.board{left:5%;right:5%;top:auto;bottom:10%;max-height:78%;padding:16px;gap:10px;background:#101b30f5;overflow:auto}h1{font-size:24px}h2{font-size:19px}p,.step{font-size:14px}button,.file{font-size:15px;min-height:40px;padding:8px}.options{grid-template-columns:1fr 1fr}.header a,.header span{font-size:12px;padding:8px}}
+@media(orientation:landscape) and (max-height:450px){.board{gap:3px;padding:5px}h1{font-size:clamp(11px,1.8cqw,21px)}h2{font-size:clamp(10px,1.5cqw,17px)}p,.step,button,.file{font-size:clamp(9px,1.05cqw,14px);padding-block:3px}}
+</style></head>
+<body><main class="room" aria-label="Salle d’arithmétique d’Aria">
+<header class="header"><a href="formation-aria.html">‹ Ma formation</a><span id="counter"></span></header>
+<section class="board" id="board" aria-label="Cours interactif"></section>
+<div id="videoLayer" class="videoLayer" hidden><video id="video" controls playsinline preload="metadata"></video><div class="videoControls"><button id="leaveVideo">‹ Quitter la vidéo</button><button id="previewContinue">Voir l’activité (aperçu) ›</button></div></div>
+</main>
+<script>
+"use strict";
+const steps=[
+{type:"video",title:"Chiffres et lettres",caption:"Introduction, lettres MATHS, chiffres 247, puis la question d’Aria.",file:"aria-01-chiffres-et-lettres.mp4"},
+{type:"question",text:"Combien de chiffres différents existe-t-il dans notre système décimal ?",choices:["9","10","100","Une infinité"],correct:1,hint:"Pense aux symboles de notre écriture des nombres, sans oublier le zéro.",success:"Bravo ! Il existe exactement dix chiffres, de 0 à 9."},
+{type:"video",title:"Les dix doigts",caption:"Les dix doigts, les cartes de 0 à 9, les sept robots et le nombre 10.",file:"aria-02-dix-chiffres-et-nombres.mp4"},
+{type:"question",text:"Que représente le 7 ?",choices:["Un chiffre uniquement","Un nombre uniquement","Un chiffre et un nombre"],correct:2,hint:"Il peut s’écrire avec un seul symbole et représenter une quantité de sept robots.",success:"Bravo ! 7 est à la fois un chiffre et un nombre."},
+{type:"question",text:"10 est-il un chiffre, un nombre ou les deux ?",choices:["Un chiffre uniquement","Un nombre uniquement","Les deux"],correct:1,hint:"Observe combien de symboles sont nécessaires pour écrire dix.",success:"Exactement ! 10 est un nombre écrit avec les chiffres 1 et 0."},
+{type:"done"}
+];
+const board=document.querySelector("#board"),counter=document.querySelector("#counter"),layer=document.querySelector("#videoLayer"),video=document.querySelector("#video");
+let index=0,selected=null,validated=false,objectUrl=null;
+const el=(tag,text,cls)=>{let n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n};
+function button(text,action,cls){const b=el("button",text,cls);b.type="button";b.addEventListener("click",action);return b}
+function stopVideo(){video.pause();video.removeAttribute("src");video.load();if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null}layer.hidden=true}
+function go(next){stopVideo();index=Math.max(0,Math.min(next,steps.length-1));selected=null;validated=false;render()}
+function openLocal(file){
+ if(!file)return;
+ stopVideo();objectUrl=URL.createObjectURL(file);video.src=objectUrl;layer.hidden=false;
+ video.play().catch(()=>{});
+}
+video.addEventListener("ended",()=>go(index+1));
+video.addEventListener("error",()=>{if(!layer.hidden){stopVideo();const s=document.querySelector("#fileStatus");if(s)s.textContent="Impossible de lire ce fichier. Essaie un MP4."}});
+document.querySelector("#leaveVideo").addEventListener("click",stopVideo);
+document.querySelector("#previewContinue").addEventListener("click",()=>go(index+1));
+function render(){
+ board.replaceChildren();counter.textContent="Aperçu • "+Math.min(index+1,steps.length)+"/"+steps.length;
+ const step=steps[index];board.append(el("p","Chiffres et nombres · Aria","step"));
+ if(step.type==="video"){
+  board.append(el("h1",step.title),el("p",step.caption),el("p","Vidéo à importer pour le test.","subtle"));
+  const label=el("label","Choisir une vidéo MP4","file"),input=document.createElement("input");input.type="file";input.accept="video/mp4,video/*";input.setAttribute("aria-label","Choisir une vidéo");input.addEventListener("change",()=>openLocal(input.files[0]));label.append(input);
+  const a=el("div","","actions");a.append(label,button("Tester la question sans vidéo ›",()=>go(index+1),"primary"));board.append(a);
+  const status=el("p","","subtle");status.id="fileStatus";status.setAttribute("role","status");board.append(status,el("p","Fichier lu sur cet appareil, sans téléversement.","subtle"));
+  if(index>0)board.append(button("‹ Précédent",()=>go(index-1)));
+ }else if(step.type==="question"){
+  board.append(el("h2",step.text));
+  const options=el("div","","options"),feedback=el("p","","feedback");feedback.setAttribute("role","status");const buttons=[];
+  const validate=button("Valider ma réponse",()=>{
+   if(selected===null||validated)return;
+   if(selected!==step.correct){feedback.className="feedback";feedback.textContent="Pas encore ! "+step.hint;return;}
+   validated=true;feedback.className="feedback good";feedback.textContent=step.success;buttons.forEach(b=>b.disabled=true);validate.hidden=true;next.hidden=false;next.focus();
+  },"primary");
+  validate.disabled=true;
+  const next=button("Continuer ›",()=>go(index+1),"primary");next.hidden=true;
+  step.choices.forEach((choice,i)=>{const b=button(choice,()=>{if(validated)return;selected=i;buttons.forEach((btn,j)=>btn.setAttribute("aria-pressed",String(i===j)));validate.disabled=false;feedback.textContent=""},"option");b.setAttribute("aria-pressed","false");buttons.push(b);options.append(b)});
+  const actions=el("div","","actions");actions.append(button("‹ Précédent",()=>go(index-1)),validate,next);
+  board.append(options,feedback,actions);
+ }else{
+  board.append(el("h1","Bravo !"),el("p","Tu as terminé les trois questions de cet aperçu."),el("p","Le reste des activités validées reste disponible dans le cours actuel.","subtle"),button("Rejouer l’aperçu",()=>go(0),"primary"));
+  const a=el("a","Ouvrir le cours actuel","finish-link");a.href="cours-aria.html";board.append(a);
+ }
+}
+render();
+</script></body></html>
