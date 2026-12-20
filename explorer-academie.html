@@ -116,6 +116,35 @@ button:focus-visible,a:focus-visible{outline:2px solid #fff3a9;outline-offset:3p
 }
 @media(orientation:portrait) and (max-height:530px){.test-menu{gap:6px;padding:35px 0 6px}.test-menu .test-scene{max-height:33dvh}.test-panel{padding:7px}.test-panel h1{font-size:17px}.test-panel .test-subtitle{font-size:11px;margin-bottom:4px}.test-list{gap:4px}.test-row{padding:4px 6px}.test-row .test-num{width:18px}}
 
+
+/* Cahier entier : le menu suit les coordonnées de l'illustration, non le zoom du navigateur. */
+.test-stage{display:contents}
+@media(orientation:landscape){
+ .test-menu{display:grid;place-items:center;background:#101b30}
+ .test-menu::before{content:"";position:absolute;inset:-14px;z-index:-1;background:url('positionnement-academie.webp') center/cover no-repeat;filter:blur(16px) brightness(.77)}
+ .test-stage{display:block;position:relative;width:min(100vw,177.577dvh);height:min(100dvh,56.3136vw);background:url('positionnement-academie.webp') center/100% 100% no-repeat;container-type:size}
+ .test-panel{position:absolute;left:27.55%;right:38.15%;top:79.7%;bottom:.9%;width:auto;transform:none;margin:0;padding:.48cqh .55cqw .65cqh;display:flex;flex-direction:column;gap:.45cqh;border:0;border-radius:.55cqw;background:linear-gradient(100deg,#f9f0e2f5,#fff6eaf5 49%,#e9ddc9f5 50%,#fff5e8f5 53%);box-shadow:none;color:#17283f}
+ .test-panel h1{flex:none;color:#16263b;font-size:max(12px,1.3cqw);font-weight:bold;line-height:1.04;margin:0;text-shadow:none}
+ .test-panel .test-subtitle{flex:none;color:#72552f;font-size:max(9px,.74cqw);line-height:1.05;margin:0}
+ .test-list{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));grid-auto-flow:column;gap:.35cqh .65cqw}
+ .test-row{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;align-content:center;align-items:center;gap:.15cqh .38cqw;min-height:0;min-width:0;padding:.35cqh .4cqw;border:1px solid #b69a59;border-radius:.38cqw;font-size:max(10px,1.02cqw);line-height:1.06;font-weight:bold}
+ .test-row .test-num{grid-row:1/3;grid-column:1;width:max(15px,1.52cqw);font-size:.76em;align-self:center}
+ .test-row .test-label{grid-column:2;align-self:end}
+ .test-row .test-status{grid-column:2;align-self:start;font-size:max(8px,.72cqw);line-height:1.05;white-space:normal}
+ .test-row.available{box-shadow:0 1px 5px #8c661942;background:linear-gradient(105deg,#f9df97,#c59b4e)}
+ .test-row.available:focus-visible{outline:2px solid #d6a53c;outline-offset:1px}
+ .test-row:disabled{background:linear-gradient(110deg,#22364e,#18283e);color:#fff2d6}
+ .test-menu .test-back{font-size:max(12px,1.03vw);padding:.8dvh .75vw;top:1.6dvh;left:1.3vw}
+}
+@media(orientation:landscape) and (max-height:520px){
+ .test-panel{gap:.2cqh;padding:.24cqh .4cqw}
+ .test-panel .test-subtitle{display:none}
+ .test-panel h1{font-size:max(11px,1.3cqw)}
+ .test-row{gap:0 .25cqw;padding:.15cqh .3cqw}
+ .test-row .test-num{width:max(12px,1.38cqw)}
+ .test-row .test-status{font-size:max(8px,.72cqw)}
+}
+
 </style></head>
 <body>
 <main class="stage" id="hall" aria-label="Grand hall de l’Académie MATHEMA">
@@ -134,7 +163,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #fff3a9;outline-offset:3p
 <section class="test-menu" id="test-menu" aria-label="Tests de positionnement d’Aria" hidden>
 <button type="button" class="back test-back" id="test-back">‹ Retour au hall</button>
 <img class="test-scene" src="positionnement-academie.webp" alt="">
-<section class="test-panel" aria-labelledby="test-heading">
+<div class="test-stage"><section class="test-panel" aria-labelledby="test-heading">
 <h1 id="test-heading">Tests de positionnement</h1>
 <p class="test-subtitle">Arithmétique avec Aria</p>
 <nav class="test-list" aria-label="Tests par chapitre">
@@ -143,7 +172,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #fff3a9;outline-offset:3p
 <button type="button" class="test-row" disabled><span class="test-num">3</span><span class="test-label">Les fractions</span><span class="test-status">🔒 Verrouillé</span></button>
 <button type="button" class="test-row" disabled><span class="test-num">4</span><span class="test-label">Les opérations</span><span class="test-status">🔒 Verrouillé</span></button>
 </nav>
-</section>
+</section></div>
 </section>
 <dialog class="dialog" id="info" aria-labelledby="modal-title"><button class="close" type="button" aria-label="Fermer">×</button><div id="modal-body"></div></dialog>
 <section class="workspace" id="workspace" hidden aria-label="Espace personnel MATHEMA"><div class="workspace-bar"><button id="return-hall">‹ Hall</button><strong class="workspace-title" id="workspace-title"></strong><a id="open-full" href="index.html">Ouvrir en pleine page</a></div><p class="workspace-note" id="workspace-note" role="status"></p><iframe id="legacy" title="Espace personnel, cours et tests MATHEMA" allow="microphone; fullscreen"></iframe></section>
