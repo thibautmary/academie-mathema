@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a1428">
-<title>MATHEMA – Duel V122</title>
+<title>MATHEMA – Duel V123</title>
 <style>
 :root{color-scheme:dark;--navy:#081224;--panel:#101e34;--gold:#e9bd67;--cream:#f6ead1;--blue:#35bbff;--red:#fa5e66;--muted:#9facbf}
 *{box-sizing:border-box}
@@ -753,7 +753,7 @@ const v37PoseGroups={
 };
 for(const [file,keys] of Object.entries(v37PoseGroups))for(const key of keys)poses[key]='assets/v37/'+file+'.webp';
 Object.assign(poses,{robotRunA:DUEL_SPRITES[46],robotRunB:DUEL_SPRITES[21],robotSlowWind:DUEL_SPRITES[19],robotSlowMid:DUEL_SPRITES[20]});
-// V122 : use the actual separately drawn transition cels instead of aliases
+// V123 : use the actual separately drawn transition cels instead of aliases
 // to the same guard, punch or casting image. Major HD key poses stay unchanged.
 const matTransitionFrames={punchWind:7,punchMid:8,punchRecover:9,kickMid:11,kickLand:13,waveGather:24,waveMid:25,waveRecover:26,elbowStrike:0,uppercutStrike:1,roundhouseStrike:3,landTurn:45};
 for(const [pose,index] of Object.entries(matTransitionFrames))poses[pose]=DUEL_SPRITES[index];
@@ -870,10 +870,10 @@ const posePlayer=(()=>{
  const tracks=new Map();let raf=0;
  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
  const change=(side,id)=>{const node=nodes[side],src=side==="mat"?resolvePose(id):resolveRobot(id);if(!node||!src)return;if(node.src!==src)node.src=src;node.dataset.frame=id};
- const drive=t=>{raf=0;for(const [side,track] of tracks){let elapsed=Math.max(0,t-track.start);while(track.index+1<track.frames.length&&track.frames[track.index+1][0]<=elapsed)track.index++;change(side,track.frames[track.index][1]);if(track.index===track.frames.length-1)tracks.delete(side)}if(tracks.size)raf=requestAnimationFrame(drive)};
+ const drive=t=>{raf=0;for(const [side,track] of tracks){let elapsed=Math.max(0,t-track.start),previous=track.index;while(track.index+1<track.frames.length&&track.frames[track.index+1][0]<=elapsed)track.index++;const frame=track.frames[track.index];change(side,frame[1]);if(track.index!==previous&&track.onFrame)track.onFrame(frame);if(track.index===track.frames.length-1)tracks.delete(side)}if(tracks.size)raf=requestAnimationFrame(drive)};
  function stop(side){tracks.delete(side)}
  function clear(){tracks.clear();if(raf&&typeof cancelAnimationFrame==="function")cancelAnimationFrame(raf);raf=0}
- function play(side,frames,fallback){stop(side);if(reduce||typeof requestAnimationFrame!=="function"){change(side,fallback||frames[0][1]);return}change(side,frames[0][1]);tracks.set(side,{frames,index:0,start:performance.now()});if(!raf)raf=requestAnimationFrame(drive)}
+ function play(side,frames,fallback,onFrame=null){stop(side);if(reduce||typeof requestAnimationFrame!=="function"){change(side,fallback||frames[0][1]);return}change(side,frames[0][1]);tracks.set(side,{frames,index:0,start:performance.now(),onFrame});if(!raf)raf=requestAnimationFrame(drive)}
  function attack(kind){
   const moves={
    punch:[[0,"guard"],[42,"dashStart"],[99,"dashA"],[153,"dashB"],[207,"dashBrake"],[253,"punchMid"],[292,"punch"],[418,"punchMid"],[508,"punchRecover"],[605,"backStep"],[733,"backStep"],[865,"guard"],[1010,"guard"]],
@@ -1302,7 +1302,7 @@ const arenaScene=(()=>{
   if(side==="robot"&&state.phase==="defense"){const c=clamp(1-(state.deadline-performance.now())/Math.max(1,state.duration),0,1);pointGlow(x,y,body*(.7+c),body*.24,"#ff513b",.1+.4*c)}
   g.restore();
   const old=footHistory[side];
-  if(!reduced&&old&&lastTime&&Math.abs(x-old.x)>W*.009&&elevation<H*.05&&frameCounter%3===0)spawn(x,y,4,Math.sign(x-old.x),"dust");
+  if(!reduced&&old&&lastTime&&Math.abs(x-old.x)>W*.009&&elevation<H*.05&&frameCounter%3===0&&!(side==="mat"&&node.dataset.footwork==="tracked"))spawn(x,y,4,Math.sign(x-old.x),"dust");
   if(!reduced&&old&&old.elevation>H*.045&&elevation<H*.025)spawn(x,y,15,0,"dust");
   footHistory[side]={x,elevation};
  }
@@ -1311,6 +1311,13 @@ const arenaScene=(()=>{
    const vx=(Math.random()-.5)*W*.10-dir*W*.05,vy=-(Math.random()*.10+.015)*H;
    particles.push({x,y:y-2,vx,vy,birth:lastTime||performance.now(),life:350+Math.random()*450,size:(2+Math.random()*7)*H/500,kind})
   }
+ }
+ function footstep(pose,dir=1,force=1){
+  if(reduced||!layout())return;const r=rect(nodes.mat);if(!r||Math.abs(r.y-floor)>H*.045)return;
+  // Real sole centres measured from the registered 720 × 600 source cels.
+  const shoes={dashA:188.5,dashB:453,dashBrake:470,backStep:269,punchRecover:227,guard:211};
+  const source=shoes[pose]??360,px=pose==="guard"?source:360+(source-360)*1.065;
+  spawn(clamp(r.x+(px/720-.5)*r.w,0,W),floor,Math.round(3+3*force),dir,"dust");
  }
  function impact(kind,x,power=0){
   if(!g||!layout())return;arena3D.impact(kind,x,power);const n=kind==="super"?34:Math.round(8+power*2);
@@ -1344,7 +1351,7 @@ const arenaScene=(()=>{
  function clear(){arena3D.clear();particles=[];footHistory={};lastTime=0;if(g&&layout())g.clearRect(0,0,W,H)}
  function floorY(){return floor||H*.815}
  if(g){layout();if(typeof ResizeObserver==="function"){const ro=new ResizeObserver(()=>{W=0;H=0;render(performance.now())});ro.observe(world)}}
- return{render,impact,clear,floorY,layout,relayout(){W=0;H=0;render(performance.now())}}
+ return{render,impact,footstep,clear,floorY,layout,relayout(){W=0;H=0;render(performance.now())}}
 })();
 
 /* Moteur d'effets de MATHEMA — dessin temps réel, sans service ni ressource externe. */
@@ -1865,7 +1872,7 @@ function clearFX(){
  cancelChain();
  posePlayer.clear();
  arcadeFX.clear();
- setPose(null);setRobot(null);nodes.mat.removeAttribute("data-ghost");nodes.mat.className="sprite mat";nodes.robot.className="sprite robot";nodes.blast.className="blast";nodes.flash.className="flash";nodes.combo.className="combotext";nodes.damage.className="damage";nodes.impact.className="impact";nodes.wave.className="energywave";nodes.shield.className="shield";nodes.tag.className="attack-tag";nodes.rings.className="fx-rings";nodes.infinity.className="infinity-effect";nodes.particles.replaceChildren();nodes.arena.className="arena";nodes.arena.dataset.cinematic="0";$("floatingcalc").hidden=true;$("robotCharge").hidden=true;$("challengeSeq").hidden=true;
+ setPose(null);setRobot(null);delete nodes.mat.dataset.footwork;nodes.mat.removeAttribute("data-ghost");nodes.mat.className="sprite mat";nodes.robot.className="sprite robot";nodes.blast.className="blast";nodes.flash.className="flash";nodes.combo.className="combotext";nodes.damage.className="damage";nodes.impact.className="impact";nodes.wave.className="energywave";nodes.shield.className="shield";nodes.tag.className="attack-tag";nodes.rings.className="fx-rings";nodes.infinity.className="infinity-effect";nodes.particles.replaceChildren();nodes.arena.className="arena";nodes.arena.dataset.cinematic="0";$("floatingcalc").hidden=true;$("robotCharge").hidden=true;$("challengeSeq").hidden=true;
 }
 function showCalc(q,mode="normal",defense=false){
  const calc=$("floatingcalc");calc.className="floatingcalc "+mode+(defense?" defense":"");calc.replaceChildren();const title=document.createElement("strong");title.className="calc-title";title.textContent=q.text+" = ?";calc.append(title);if(Number.isFinite(q.answer)){const row=document.createElement("div");row.className="calc-choices";const correct=q.answer,values=[correct];for(let i=0;values.length<3;i++){let v=correct+(i%2?1:-1)*(2+Math.floor(Math.random()*8)+Math.floor(i/2));if(v>=0&&!values.includes(v))values.push(v)}for(let i=values.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[values[i],values[j]]=[values[j],values[i]]}for(const v of values){const btn=document.createElement("button");btn.type="button";btn.textContent=v;btn.addEventListener("click",()=>{if(!canAnswer())return;btn.classList.add(v===correct?"correct":"incorrect");$("answer").value=String(v);validateAnswer()});row.append(btn)}calc.append(row)}const label=document.createElement("label");label.className="arena-voice";const check=document.createElement("input");check.type="checkbox";check.id="arenaVoiceCheck";check.checked=$("voiceHands").checked;check.disabled=typeof (window.SpeechRecognition||window.webkitSpeechRecognition)!=="function";check.addEventListener("change",()=>{$("voiceHands").checked=check.checked;$("voiceHands").dispatchEvent(new Event("change"))});label.append(check,document.createTextNode(" 🎙 Reconnaissance vocale"));const status=document.createElement("small");status.id="arenaVoiceStatus";status.setAttribute("role","status");label.append(status);calc.append(label);calc.hidden=false;voice.onQuestion();
@@ -2058,11 +2065,16 @@ function animateChain(move,damage){
  const shortCombo=selectedHero==="mat"&&sequence[0]==="elbow"&&sequence[1]==="uppercut";
  const duration=1480,starts=[270,710],hits=starts.map(t=>t+155);
  const smoothMat=selectedHero==="mat";
- const heroCels=smoothMat?[[0,"guard"],[55,"dashStart"],[115,"dashA"],[175,"dashB"],[235,"dashBrake"],[255,"dashBrake"]]:[[0,"guard"],[65,"dashStart"],[135,"dashA"],[205,"dashB"],[255,"dashBrake"]];
+ const heroCels=smoothMat?[[0,"guard"],[45,"dashStart"],[100,"dashA"],[170,"dashB"],[235,"dashBrake"],[255,"dashBrake"]]:[[0,"guard"],[65,"dashStart"],[135,"dashA"],[205,"dashB"],[255,"dashBrake"]];
  const robotCels=[[0,"robotGuard"]];
  const heroMotion=[],robotMotion=[];
  const push=(arr,ms,x=0,y=0,rotation=0)=>arr.push({offset:ms/duration,transform:`translate(${x}cqw,${y}cqh) rotate(${rotation}deg)`});
- push(heroMotion,0);push(heroMotion,65,-1);push(heroMotion,135,8);push(heroMotion,205,shortCombo?14:18);push(heroMotion,255,shortCombo?17:24);
+ if(smoothMat){
+  const dst=techniques[0].reach-7;
+  push(heroMotion,0);push(heroMotion,45,-.65);push(heroMotion,80,dst*.07);
+  push(heroMotion,100,dst*.23);push(heroMotion,170,dst*.61);
+  push(heroMotion,220,dst*.93);push(heroMotion,255,dst);
+ }else{push(heroMotion,0);push(heroMotion,65,-1);push(heroMotion,135,8);push(heroMotion,205,shortCombo?14:18);push(heroMotion,255,shortCombo?17:24)}
  push(robotMotion,0);
  techniques.forEach((tech,i)=>{
   const t=starts[i],hit=hits[i],id=sequence[i];
@@ -2080,7 +2092,7 @@ function animateChain(move,damage){
   push(heroMotion,hit,tech.reach,tech.y);
   push(heroMotion,hit+80,tech.reach-1,id==="flying"?-11:tech.y);
   push(heroMotion,hit+150,windX,id==="flying"?-4:0);
-  push(heroMotion,t+330,shortCombo?17:24,0);
+  push(heroMotion,t+330,smoothMat?(i===0?techniques[1].reach-7:windX):shortCombo?17:24,0);
   let reaction=tech.reaction,
    lifted=reaction==="lift"||reaction==="air",low=reaction==="low",folded=reaction==="fold";
   robotCels.push([hit,"robotRecoil"],[hit+85,lifted?"robotFly":low?"robotDown":folded?"robotKnee":"robotSlide"],[hit+190,"robotRecover"],[hit+250,"robotGuard"]);
@@ -2088,12 +2100,19 @@ function animateChain(move,damage){
   push(robotMotion,hit+142,lifted?4:low?4:2,lifted?-3:0,low?11:folded?-4:3);
   push(robotMotion,hit+250,0);
  });
- if(smoothMat)heroCels.push([1095,"backStep"],[1225,"dashBrake"],[1325,"punchRecover"],[1415,"guard"],[1470,"guard"]);
+ if(smoothMat)heroCels.push([1075,"punchRecover"],[1120,"backStep"],[1210,"dashBrake"],[1280,"backStep"],[1355,"punchRecover"],[1415,"guard"],[1470,"guard"]);
  else heroCels.push([1095,"backStep"],[1240,"backStep"],[1380,"guard"],[1470,"guard"]);
  robotCels.push([1280,"robotGuard"],[1470,"robotGuard"]);
- push(heroMotion,1170,shortCombo?12:17);push(heroMotion,1350,0);push(heroMotion,1480,0);push(robotMotion,1480);
+ if(smoothMat){
+  const dst=techniques[1].reach-7;
+  push(heroMotion,1075,dst);push(heroMotion,1120,dst*.88);push(heroMotion,1210,dst*.52);
+  push(heroMotion,1280,dst*.18);push(heroMotion,1355,0);push(heroMotion,1480,0);
+ }else{push(heroMotion,1170,shortCombo?12:17);push(heroMotion,1350,0);push(heroMotion,1480,0)}
+ push(robotMotion,1480);
  // Use the same single-cel renderer as V25: there are never layered character duplicates.
- posePlayer.play("mat",heroCels,techniques[0].strike);
+ const contacts={100:[1,.8],170:[1,.85],235:[1,1.3],1120:[-1,.8],1210:[-1,.75],1280:[-1,.7],1355:[-1,.7]};
+ if(smoothMat)nodes.mat.dataset.footwork="tracked";
+ posePlayer.play("mat",heroCels,techniques[0].strike,smoothMat?([ms,pose])=>{if(state.phase!=="animating")return;const step=contacts[ms];if(step){arenaScene.footstep(pose,...step);sound("foot")}}:null);
  posePlayer.play("robot",robotCels,"robotGuard");
  const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
  const animate=(node,frames)=>{if(!reduced&&node.animate){let a=node.animate(frames,{duration,fill:"none",easing:"linear"});chainAnimations.push(a)}};
@@ -2101,9 +2120,9 @@ function animateChain(move,damage){
   const bez=(x1,y1,x2,y2)=>`cubic-bezier(${x1},${y1},${x2},${y2})`;
   for(const key of heroMotion){
    const ms=Math.round(key.offset*duration);
-   if(ms===0)key.easing=bez(.42,0,.80,1);
-   else if(ms===65)key.easing=bez(.35,.25,.68,.85);
-   else if(ms===205||ms===hitOffset(0)+80||ms===hitOffset(1)+80||ms===1170)key.easing=bez(.15,.55,.35,1);
+   if(ms===0||ms===1075)key.easing=bez(.42,0,.80,1);
+   else if(ms===45||ms===80)key.easing=bez(.35,.25,.68,.85);
+   else if(ms===170||ms===220||ms===1280||ms===hitOffset(0)+80||ms===hitOffset(1)+80)key.easing=bez(.15,.55,.35,1);
    else if(starts.includes(ms))key.easing=bez(.48,0,.85,.7);
    else if(hits.includes(ms))key.easing=bez(.10,.60,.40,1);
   }
@@ -2114,7 +2133,7 @@ function animateChain(move,damage){
  showTag(techniques.map(k=>k.label).join(" → "));
  sound("dash");
  const later=(ms,kind)=>chainTimers.push(setTimeout(()=>{if(state.phase==="animating")sound(kind)},ms));
- hits.forEach(t=>later(t-90,"whoosh"));later(215,"foot");later(1150,"foot");
+ hits.forEach(t=>later(t-90,"whoosh"));if(!smoothMat){later(215,"foot");later(1150,"foot")}
  const base=Math.floor(damage/techniques.length);
  hits.forEach((t,i)=>chainTimers.push(setTimeout(()=>{
   if(state.phase!=="animating")return;
