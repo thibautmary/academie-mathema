@@ -152,7 +152,7 @@ function render(){
   board.append(el("h1",step.title),el("p",step.caption));
   const play=f=>openMedia(f,step.title,"",()=>go(index+1));
   const label=el("label","Choisir une vidéo MP4","file"),input=el("input");input.type="file";input.accept="video/mp4,video/*";input.setAttribute("aria-label","Choisir une vidéo du cours");input.addEventListener("change",()=>{loadFile(step.key,input);if(files.has(step.key))play(files.get(step.key))});label.append(input);
-  const a=el("div","","actions");a.append(label,button("Tester sans vidéo ›",()=>go(index+1),"primary"));board.append(a);
+  const a=el("div","","actions");a.append(label,button(step.key==="lesson2"?"Passer à la question 2 ›":"Tester sans vidéo ›",()=>go(index+1),"primary"));board.append(a);
   const status=el("p","","subtle");status.id="fileStatus";status.setAttribute("role","status");board.append(status);
   if(index>0)board.append(button("‹ Précédent",()=>go(index-1)));
   if(files.has(step.key))play(files.get(step.key));
@@ -232,5 +232,6 @@ function render(){
   const a=el("a","Ouvrir le cours actuel","finish-link");a.href="cours-aria.html";board.append(a);
  }
 }
+if(new URLSearchParams(window.location.search).get("question")==="2"){index=steps.findIndex(step=>step.key==="q2")}
 render();
 </script></body></html>
