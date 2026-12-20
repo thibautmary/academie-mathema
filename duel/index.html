@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a1428">
-<title>MATHEMA – Duel V121</title>
+<title>MATHEMA – Duel V122</title>
 <style>
 :root{color-scheme:dark;--navy:#081224;--panel:#101e34;--gold:#e9bd67;--cream:#f6ead1;--blue:#35bbff;--red:#fa5e66;--muted:#9facbf}
 *{box-sizing:border-box}
@@ -753,6 +753,14 @@ const v37PoseGroups={
 };
 for(const [file,keys] of Object.entries(v37PoseGroups))for(const key of keys)poses[key]='assets/v37/'+file+'.webp';
 Object.assign(poses,{robotRunA:DUEL_SPRITES[46],robotRunB:DUEL_SPRITES[21],robotSlowWind:DUEL_SPRITES[19],robotSlowMid:DUEL_SPRITES[20]});
+// V122 : use the actual separately drawn transition cels instead of aliases
+// to the same guard, punch or casting image. Major HD key poses stay unchanged.
+const matTransitionFrames={punchWind:7,punchMid:8,punchRecover:9,kickMid:11,kickLand:13,waveGather:24,waveMid:25,waveRecover:26,elbowStrike:0,uppercutStrike:1,roundhouseStrike:3,landTurn:45};
+for(const [pose,index] of Object.entries(matTransitionFrames))poses[pose]=DUEL_SPRITES[index];
+// The original sprites use a slightly smaller drawing scale than the HD cels.
+// Preserve their actual joint poses; use one uniform factor and a fixed foot registration.
+const matRegisteredOriginals=new Set([...Object.values(matTransitionFrames),2,4,5,10,12,14,15,16,17,31,32,38,39,40,41,42,43,44].map(i=>DUEL_SPRITES[i]));
+
 const heroAssets={"prof":{"dash":DUEL_SPRITES[50],"guard":DUEL_SPRITES[51],"uppercutStrike":DUEL_SPRITES[52],"kneeStrike":DUEL_SPRITES[53],"cast":DUEL_SPRITES[54],"elbowStrike":DUEL_SPRITES[55],"idle":DUEL_SPRITES[56],"charge":DUEL_SPRITES[57],"sweepStrike":DUEL_SPRITES[58],"roundhouseStrike":DUEL_SPRITES[59],"punch":DUEL_SPRITES[60],"flyingStrike":DUEL_SPRITES[61]},"aria":{"dash":DUEL_SPRITES[62],"guard":DUEL_SPRITES[63],"uppercutStrike":DUEL_SPRITES[64],"kneeStrike":DUEL_SPRITES[65],"cast":DUEL_SPRITES[66],"elbowStrike":DUEL_SPRITES[67],"idle":DUEL_SPRITES[68],"charge":DUEL_SPRITES[69],"sweepStrike":DUEL_SPRITES[70],"roundhouseStrike":DUEL_SPRITES[71],"punch":DUEL_SPRITES[72],"flyingStrike":DUEL_SPRITES[73]},"ali":{"dash":DUEL_SPRITES[74],"guard":DUEL_SPRITES[75],"uppercutStrike":DUEL_SPRITES[76],"kneeStrike":DUEL_SPRITES[77],"cast":DUEL_SPRITES[78],"elbowStrike":DUEL_SPRITES[79],"idle":DUEL_SPRITES[80],"charge":DUEL_SPRITES[81],"sweepStrike":DUEL_SPRITES[82],"roundhouseStrike":DUEL_SPRITES[83],"punch":DUEL_SPRITES[84],"flyingStrike":DUEL_SPRITES[85]},"ana":{"dash":DUEL_SPRITES[86],"guard":DUEL_SPRITES[87],"uppercutStrike":DUEL_SPRITES[88],"kneeStrike":DUEL_SPRITES[89],"cast":DUEL_SPRITES[90],"elbowStrike":DUEL_SPRITES[91],"idle":DUEL_SPRITES[92],"charge":DUEL_SPRITES[93],"sweepStrike":DUEL_SPRITES[94],"roundhouseStrike":DUEL_SPRITES[95],"punch":DUEL_SPRITES[96],"flyingStrike":DUEL_SPRITES[97]},"mystery":{"dash":DUEL_SPRITES[98],"guard":DUEL_SPRITES[99],"uppercutStrike":DUEL_SPRITES[100],"kneeStrike":DUEL_SPRITES[101],"cast":DUEL_SPRITES[102],"elbowStrike":DUEL_SPRITES[103],"idle":DUEL_SPRITES[104],"charge":DUEL_SPRITES[105],"sweepStrike":DUEL_SPRITES[106],"roundhouseStrike":DUEL_SPRITES[107],"punch":DUEL_SPRITES[108],"flyingStrike":DUEL_SPRITES[109]},"geo":{"dash":DUEL_SPRITES[110],"guard":DUEL_SPRITES[111],"uppercutStrike":DUEL_SPRITES[112],"kneeStrike":DUEL_SPRITES[113],"cast":DUEL_SPRITES[114],"elbowStrike":DUEL_SPRITES[115],"idle":DUEL_SPRITES[116],"charge":DUEL_SPRITES[117],"sweepStrike":DUEL_SPRITES[118],"roundhouseStrike":DUEL_SPRITES[119],"punch":DUEL_SPRITES[120],"flyingStrike":DUEL_SPRITES[121]}};
 /* V27 – the academy roster; each fighter owns original registered animation cels. */
 const heroRoster={
@@ -824,6 +832,9 @@ const spriteRender=(()=>{
     const src=image.src||current;
     const k=src===poses.robotDown?0.94:src===DUEL_SPRITES[46]?1.015:1;
     const w=canvas.width*k,h=canvas.height*k;context.drawImage(image,(canvas.width-w)/2,592*(1-k),w,h);
+   }else if(node===nodes.mat&&selectedHero==="mat"&&matRegisteredOriginals.has(current)){
+    const k=1.065,w=canvas.width*k,h=canvas.height*k;
+    context.drawImage(image,(canvas.width-w)/2,canvas.height*(594/600-591/600*k),w,h);
    }else context.drawImage(image,0,0,canvas.width,canvas.height);node.dataset.renderer="canvas";visible=image;return true
   }
   function display(value){
@@ -832,7 +843,8 @@ const spriteRender=(()=>{
    current=value;raster.src=value;
    if(raf&&typeof cancelAnimationFrame==="function")cancelAnimationFrame(raf);raf=0;
    if(!next||!ready(next.image)){
-    node.dataset.renderer="raster";
+    // If a cel is still decoding, retain the previous rendered silhouette, not a blank frame.
+    if(!(node===nodes.mat&&selectedHero==="mat"&&ready(prev)&&next?.image))node.dataset.renderer="raster";
     if(next?.image?.addEventListener)next.image.addEventListener("load",()=>{if(generation===ticket)paint(next.image)},{once:true});return
    }
    if(!prev||!ready(prev)||reduce||typeof requestAnimationFrame!=="function"){paint(next.image);return}
@@ -2045,7 +2057,8 @@ function animateChain(move,damage){
  const sequence=techniqueCombos[index],techniques=sequence.map(k=>({...techniqueSet[k],reach:selectedHero==="mat"&&sequence[0]==="elbow"&&sequence[1]==="uppercut"?Math.min(techniqueSet[k].reach,23):techniqueSet[k].reach}));
  const shortCombo=selectedHero==="mat"&&sequence[0]==="elbow"&&sequence[1]==="uppercut";
  const duration=1480,starts=[270,710],hits=starts.map(t=>t+155);
- const heroCels=[[0,"guard"],[65,"dashStart"],[135,"dashA"],[205,"dashB"],[255,"dashBrake"]];
+ const smoothMat=selectedHero==="mat";
+ const heroCels=smoothMat?[[0,"guard"],[55,"dashStart"],[115,"dashA"],[175,"dashB"],[235,"dashBrake"],[255,"dashBrake"]]:[[0,"guard"],[65,"dashStart"],[135,"dashA"],[205,"dashB"],[255,"dashBrake"]];
  const robotCels=[[0,"robotGuard"]];
  const heroMotion=[],robotMotion=[];
  const push=(arr,ms,x=0,y=0,rotation=0)=>arr.push({offset:ms/duration,transform:`translate(${x}cqw,${y}cqh) rotate(${rotation}deg)`});
@@ -2053,7 +2066,13 @@ function animateChain(move,damage){
  push(robotMotion,0);
  techniques.forEach((tech,i)=>{
   const t=starts[i],hit=hits[i],id=sequence[i];
-  heroCels.push([t,tech.prep],[t+77,tech.mid],[hit,tech.strike],[hit+124,tech.recover],[t+330,id==="flying"?"jumpLand":"guard"]);
+  if(smoothMat){
+   // Anticipation -> strike -> follow-through -> recovery, without an artificial
+   // return to idle in the middle of a two-hit combination.
+   heroCels.push([t,tech.prep],[t+77,tech.mid],[hit,tech.strike]);
+   if(["elbow","uppercut","punch","kick","roundhouse"].includes(id))heroCels.push([hit+92,tech.mid]);
+   heroCels.push([hit+142,tech.recover],[t+330,id==="flying"?"jumpLand":i===0?"dashBrake":"guard"]);
+  }else heroCels.push([t,tech.prep],[t+77,tech.mid],[hit,tech.strike],[hit+124,tech.recover],[t+330,id==="flying"?"jumpLand":"guard"]);
   // Low attacks stay on the floor; a flying strike has a genuine jump and landing.
   let windX=tech.reach-7;
   push(heroMotion,t,windX);
@@ -2069,7 +2088,8 @@ function animateChain(move,damage){
   push(robotMotion,hit+142,lifted?4:low?4:2,lifted?-3:0,low?11:folded?-4:3);
   push(robotMotion,hit+250,0);
  });
- heroCels.push([1095,"backStep"],[1240,"backStep"],[1380,"guard"],[1470,"guard"]);
+ if(smoothMat)heroCels.push([1095,"backStep"],[1225,"dashBrake"],[1325,"punchRecover"],[1415,"guard"],[1470,"guard"]);
+ else heroCels.push([1095,"backStep"],[1240,"backStep"],[1380,"guard"],[1470,"guard"]);
  robotCels.push([1280,"robotGuard"],[1470,"robotGuard"]);
  push(heroMotion,1170,shortCombo?12:17);push(heroMotion,1350,0);push(heroMotion,1480,0);push(robotMotion,1480);
  // Use the same single-cel renderer as V25: there are never layered character duplicates.
@@ -2077,6 +2097,18 @@ function animateChain(move,damage){
  posePlayer.play("robot",robotCels,"robotGuard");
  const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
  const animate=(node,frames)=>{if(!reduced&&node.animate){let a=node.animate(frames,{duration,fill:"none",easing:"linear"});chainAnimations.push(a)}};
+ if(smoothMat){
+  const bez=(x1,y1,x2,y2)=>`cubic-bezier(${x1},${y1},${x2},${y2})`;
+  for(const key of heroMotion){
+   const ms=Math.round(key.offset*duration);
+   if(ms===0)key.easing=bez(.42,0,.80,1);
+   else if(ms===65)key.easing=bez(.35,.25,.68,.85);
+   else if(ms===205||ms===hitOffset(0)+80||ms===hitOffset(1)+80||ms===1170)key.easing=bez(.15,.55,.35,1);
+   else if(starts.includes(ms))key.easing=bez(.48,0,.85,.7);
+   else if(hits.includes(ms))key.easing=bez(.10,.60,.40,1);
+  }
+  function hitOffset(i){return hits[i]}
+ }
  animate(nodes.mat,heroMotion);animate(nodes.robot,robotMotion);
  nodes.arena.classList.add("v26-technique");
  showTag(techniques.map(k=>k.label).join(" → "));
