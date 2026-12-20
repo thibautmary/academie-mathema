@@ -895,6 +895,32 @@ html:has(#epreuve-ari:not([hidden]) #ari-bilan[data-vue="parcours"]) body #epreu
 html[data-ari-direct-loading] body>main{visibility:hidden}
 html[data-ari-direct-loading] body::after{content:"Chargement de l’épreuve d’Aria…";position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at top,#214b80,#061329 75%);color:#ffdd85;font:700 clamp(16px,3vw,26px) Georgia,serif;z-index:100}
 </style>
+<style>
+/* MATHEMA — questions manuscrites : priorité au nombre et à l'écriture. */
+html:has(#epreuve-ari:not([hidden]) #ari-valider:not([hidden])):not(:has(#ari01-module)) body #epreuve-ari:has(#ari-reponses .ari-pave) {gap:clamp(4px,.65vh,9px)}
+html:has(#epreuve-ari:not([hidden]) #ari-valider:not([hidden])):not(:has(#ari01-module)) body #epreuve-ari:has(#ari-reponses .ari-pave) #ari-question{margin:0;font-size:clamp(17px,2.4vh,26px);line-height:1.15}
+html:has(#epreuve-ari:not([hidden]) #ari-valider:not([hidden])):not(:has(#ari01-module)) body #epreuve-ari:has(#ari-reponses .ari-pave) #ari-support{margin:0 0 .4vh;font-size:clamp(23px,3.8vh,44px);line-height:1.12}
+html:has(#epreuve-ari:not([hidden]) #ari-valider:not([hidden])):not(:has(#ari01-module)) body #epreuve-ari:has(#ari-reponses .ari-pave) #ari-reponses{gap:clamp(4px,.65vh,9px)}
+html:has(#epreuve-ari:not([hidden]) #ari-valider:not([hidden])):not(:has(#ari01-module)) body #epreuve-ari:has(#ari-reponses .ari-pave) #ari-reponses .ari-pave{width:min(88%,900px);gap:clamp(10px,1.3vw,26px)}
+html:has(#epreuve-ari:not([hidden]) #ari-valider:not([hidden])):not(:has(#ari01-module)) body #epreuve-ari:has(#ari-reponses .ari-pave) #ari-reponses .ari-groupe-manuscrit{width:100%;max-width:none;gap:clamp(4px,.5vw,10px)}
+html:has(#epreuve-ari:not([hidden]) #ari-valider:not([hidden])):not(:has(#ari01-module)) body #epreuve-ari:has(#ari-reponses .ari-pave) #ari-reponses .ari-pave canvas{border-radius:8px}
+html:has(#epreuve-ari:not([hidden]) #ari-valider:not([hidden])):not(:has(#ari01-module)) body #epreuve-ari:has(#ari-reponses .ari-pave) #ari-reponses .ari-outils{width:min(88%,900px);margin:auto;display:grid;grid-template-columns:1fr 1fr 1.65fr;gap:5px}
+html:has(#epreuve-ari:not([hidden]) #ari-valider:not([hidden])):not(:has(#ari01-module)) body #epreuve-ari:has(#ari-reponses .ari-pave) #ari-reponses .ari-outils button{min-width:0;min-height:0;padding:clamp(4px,.7vh,8px) 4px;font-size:clamp(11px,1.6vh,17px);line-height:1.15;border-radius:6px;border-width:1px}
+html:has(#epreuve-ari:not([hidden]) #ari-valider:not([hidden])):not(:has(#ari01-module)) body #epreuve-ari:has(#ari-reponses .ari-pave) #ari-reponses .ari-outils button:last-child{border-color:#d4af64}
+html:has(#epreuve-ari:not([hidden]) #ari-valider:not([hidden])):not(:has(#ari01-module)) body #epreuve-ari:has(#ari-reponses .ari-pave) #ari-reponses label[for="ari-confirmation"]{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+html:has(#epreuve-ari:not([hidden]) #ari-valider:not([hidden])):not(:has(#ari01-module)) body #epreuve-ari:has(#ari-reponses .ari-pave) #ari-reponses #ari-confirmation{width:min(75%,600px);padding:clamp(3px,.65vh,7px) 8px;font-size:clamp(14px,2vh,21px);line-height:1.2;border-radius:6px}
+html:has(#epreuve-ari:not([hidden]) #ari-valider:not([hidden])):not(:has(#ari01-module)) body #epreuve-ari:has(#ari-reponses .ari-pave) #ari-reponses .ari-statut{min-height:0;font-size:clamp(10px,1.4vh,14px);line-height:1.2}
+html:has(#epreuve-ari:not([hidden]) #ari-valider:not([hidden])):not(:has(#ari01-module)) body #epreuve-ari:has(#ari-reponses .ari-pave) #ari-reponses .ari-statut:empty{display:none}
+html:has(#epreuve-ari:not([hidden]) #ari-valider:not([hidden])):not(:has(#ari01-module)) body #epreuve-ari:has(#ari-reponses .ari-pave) > button{width:min(88%,900px);min-height:0;padding:clamp(4px,.7vh,8px) 8px;font-size:clamp(13px,1.9vh,20px);line-height:1.15;border-radius:6px}
+html:has(#epreuve-ari:not([hidden]) #ari-valider:not([hidden])):not(:has(#ari01-module)) body #epreuve-ari:has(#ari-reponses .ari-pave) #ari-message{min-height:0;font-size:clamp(10px,1.35vh,14px);line-height:1.1}
+html:has(#epreuve-ari:not([hidden]) #ari-valider:not([hidden])):not(:has(#ari01-module)) body #epreuve-ari:has(#ari-reponses .ari-pave) #ari-message:empty{display:none}
+@media (max-width:520px) and (orientation:portrait){
+html:has(#epreuve-ari:not([hidden]) #ari-valider:not([hidden])):not(:has(#ari01-module)) body #epreuve-ari:has(#ari-reponses .ari-pave) #ari-reponses .ari-pave{width:min(88%,290px);gap:8px}
+html:has(#epreuve-ari:not([hidden]) #ari-valider:not([hidden])):not(:has(#ari01-module)) body #epreuve-ari:has(#ari-reponses .ari-pave) #ari-support{font-size:clamp(21px,5.6vw,30px)}
+html:has(#epreuve-ari:not([hidden]) #ari-valider:not([hidden])):not(:has(#ari01-module)) body #epreuve-ari:has(#ari-reponses .ari-pave) #ari-reponses .ari-outils{width:100%}
+html:has(#epreuve-ari:not([hidden]) #ari-valider:not([hidden])):not(:has(#ari01-module)) body #epreuve-ari:has(#ari-reponses .ari-pave) #ari-reponses .ari-outils button{min-height:36px}
+}
+</style>
 </head>
 
 <body>
@@ -1745,10 +1771,10 @@ function reconnaitreChiffreAri(canvas) {
 }
 
 function afficherManuscritAri(zone) {
-    const info=document.createElement("p");
-    info.textContent="Écris un chiffre par case avec ton doigt, ton stylet ou ta souris. Place les unités dans la dernière case. Les six cases sont réparties en deux groupes de trois (sur téléphone, les groupes se lisent de haut en bas). Laisse les cases de gauche inutilisées vides.";
     const grille=document.createElement("div");
     grille.className="ari-pave";
+    grille.setAttribute("role","group");
+    grille.setAttribute("aria-label","Écris un chiffre par case. Les unités se placent dans la dernière case.");
     const pads=[];
     const historique=[];
     const statut=document.createElement("p");
@@ -1771,7 +1797,7 @@ function afficherManuscritAri(zone) {
     function invalider() {
         confirmation.champ.value="";
         confirmation.mettreAJour();
-        statut.textContent="Lorsque tu as terminé, appuie sur Reconnaître mon écriture.";
+        statut.textContent="";
     }
     let groupe;
     for(let i=0;i<6;i++){
@@ -1832,13 +1858,12 @@ function afficherManuscritAri(zone) {
         if(!resultat){statut.textContent="Écris d’abord un nombre ou utilise le champ de saisie.";return;}
         confirmation.champ.value=resultat;
         confirmation.mettreAJour();
-        statut.textContent="Vérifie chaque chiffre reconnu. Tu peux corriger le nombre dans le champ ci-dessous.";
+        statut.textContent="Vérifie ou corrige le nombre reconnu.";
     });
-    zone.append(info,grille,outils,lire,statut);
+    outils.append(lire);
+    zone.append(grille,outils);
     const confirmation=champConfirmationAri(zone,true);
-    const note=document.createElement("small");
-    note.textContent="Si la lecture de ton écriture est difficile, corrige la réponse ou saisis-la au clavier. Seule la réponse validée sera retenue.";
-    zone.append(note);
+    zone.append(statut);
 }
 
 
