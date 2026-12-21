@@ -1,0 +1,34 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MATHEMA — Laboratoire V124</title><style>
+*{box-sizing:border-box}body{background:#091526;color:#eee;font:16px system-ui;margin:0;padding:16px}main{max-width:1000px;margin:auto}h1{color:#eac67e;font-size:24px}.arena{position:relative;aspect-ratio:16/9;background:#15273c url('assets/arena.webp') center/cover;border:1px solid #eac67e;overflow:hidden}.fighter{position:absolute;bottom:9%;width:32%;height:68%;object-fit:contain;object-position:center bottom}.hero{left:12%}.bot{right:12%}.hit{filter:brightness(2) drop-shadow(0 0 15px orange)}.controls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}button{background:#213a57;color:white;border:1px solid #7998b7;border-radius:6px;padding:12px;cursor:pointer}label{display:block;margin:12px 0}output{color:#eac67e}img{pointer-events:none}
+</style><main><h1>Laboratoire d’animation — V124</h1><p>Mathéo contre la Sentinelle · prototype indépendant</p><div class="arena"><img class="fighter hero" id="hero" src="assets/matheo-initial.webp" alt="Mathéo"><img class="fighter bot" id="bot" src="assets/sentinelle-initial.webp" alt="Sentinelle"></div><div class="controls" id="controls"></div><label>Vitesse <input id="speed" type="range" min=".25" max="2" step=".25" value="1"> <output id="rate">1×</output></label><p role="status" id="status">Chargement…</p></main>
+<script src="assets/sprites-01.js"></script>
+<script src="assets/sprites-02.js"></script>
+<script src="assets/sprites-03.js"></script>
+<script src="assets/sprites-04.js"></script>
+<script src="assets/sprites-05.js"></script>
+<script src="assets/sprites-06.js"></script>
+<script src="assets/sprites-07.js"></script>
+<script src="assets/sprites-08.js"></script>
+<script src="assets/sprites-09.js"></script>
+<script src="assets/sprites-10.js"></script>
+<script src="assets/sprites-11.js"></script>
+<script src="assets/sprites-12.js"></script>
+<script src="assets/sprites-13.js"></script>
+<script type="module">
+import {AnimationEngine} from './animation-engine.js';
+const hero=document.querySelector('#hero'),bot=document.querySelector('#bot'),status=document.querySelector('#status'),speed=document.querySelector('#speed');
+const engine=new AnimationEngine(f=>{hero.src=f.src;hero.style.transform='translate('+f.x+'%, '+f.y+'%)'});
+const specs=[['Garde',[6],[0],null],['Poing',[6,7,8,27,9,6],[0,10,55,105,45,0],3],['Pied',[6,10,11,28,12,13,6],[0,10,55,100,60,20,0],3],['Saut',[6,14,15,16,17,6],[0,0,10,10,0,0],null],['Énergie',[6,24,25,26,6],[0,0,0,0,0],2]];
+let timer;
+try{
+for(const [name,ids,x,impactFrame] of specs){
+const frames=ids.map((id,i)=>({src:DUEL_SPRITES[id],x:x[i],y:name==='Saut'?[0,0,-28,-18,0,0][i]:0}));
+if(frames.some(f=>typeof f.src!=='string'))throw Error('Sprite manquant : '+name);
+for(const f of frames){const img=new Image();img.src=f.src;}
+engine.register(name,{frames,fps:8,loop:name==='Garde',impactFrame});
+const b=document.createElement('button');b.textContent=name;b.onclick=()=>{clearTimeout(timer);bot.classList.remove('hit');status.textContent=name;engine.play(name,{speed:Number(speed.value),onImpact:()=>{bot.classList.add('hit');status.textContent=name+' — impact';timer=setTimeout(()=>bot.classList.remove('hit'),160);},onEnd:()=>{status.textContent=name+' — terminé';engine.play('Garde');}});};document.querySelector('#controls').append(b);
+}
+speed.oninput=()=>document.querySelector('#rate').value=speed.value+'×';
+engine.play('Garde');status.textContent='Prêt';
+}catch(e){status.textContent=e.message;}
+</script></html>
